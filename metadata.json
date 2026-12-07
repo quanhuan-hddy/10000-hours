@@ -1,0 +1,6 @@
+{
+  "name": "10,000 Hours — Progress Dashboard",
+  "description": "Interactive 10,000-hour mastery progress dashboard with live timer, project management, analytics charts, activity heatmap, JSON backup import/export, and VIE/ENG/DEU localization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
