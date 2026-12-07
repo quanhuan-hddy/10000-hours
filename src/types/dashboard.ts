@@ -4,6 +4,12 @@ export type AggMode = 'weekday' | 'weekly' | 'monthly';
 export type RangeFilter = 'all' | '7' | '14' | '30' | 'month';
 export type TableStatusFilter = 'all' | 'met' | 'near' | 'low';
 
+export interface Milestone {
+  id: string;
+  title: string;
+  targetHours: number;
+}
+
 export interface Project {
   archivedAt: number;
   completedAt: number;
@@ -14,6 +20,7 @@ export interface Project {
   goalTargetMinutes: number;
   id: string;
   isArchived: boolean;
+  milestones?: Milestone[];
   name: string;
   reminderTime: number;
   schemaVersion: number;
@@ -29,10 +36,22 @@ export interface BackupData {
   version: number;
 }
 
+export type TimerMode = 'countdown' | 'countup' | 'pomodoro';
+export type PomodoroPhase = 'work' | 'break';
+
+export interface PomodoroConfig {
+  workMinutes: number;
+  breakMinutes: number;
+}
+
 export interface TimerState {
   isRunning: boolean;
+  mode: TimerMode;
   projectId: string | null;
   startTimeMs: number;
+  targetSeconds: number;
+  pomodoroPhase?: PomodoroPhase;
+  pomodoroBreakSeconds?: number;
 }
 
 export interface TimelineDay {

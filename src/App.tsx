@@ -1,18 +1,35 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Pencil, RotateCcw, Upload } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  Database,
+  Download,
+  Info,
+  Pencil,
+  RefreshCw,
+  RotateCcw,
+  Sparkles,
+  TrendingDown,
+  TrendingUp,
+  Upload,
+} from 'lucide-react';
 import { ActivityHeatmap } from './components/ActivityHeatmap';
 import { ChartsSection } from './components/ChartsSection';
 import { EditProjectsModal } from './components/EditProjectsModal';
 import { LiveTimerBar } from './components/LiveTimerBar';
 import { MasterProgressBanner } from './components/MasterProgressBanner';
+import { MilestonesSection, resolveProjectMilestones } from './components/MilestonesSection';
 import { RecordsTable } from './components/RecordsTable';
+import { SyncCodeModal } from './components/SyncCodeModal';
 import {
   cloneSampleData,
   loadInitialData,
   loadInitialLanguage,
+  loadPomodoroConfig,
   loadTimerState,
   persistAppData,
   persistLanguage,
+  persistPomodoroConfig,
   persistTimerState,
   STORAGE_KEY,
 } from './data/sampleData';
@@ -20,10 +37,11 @@ import { I18N } from './i18n/translations';
 import type {
   AggMode,
   BackupData,
-  DisplayUnit,
   Language,
+  PomodoroConfig,
   Project,
   RangeFilter,
+  TimerMode,
   TimerState,
   ToastMessage,
 } from './types/dashboard';
@@ -44,18 +62,25 @@ export default function App() {
   const [appData, setAppData] = useState<BackupData>(() => loadInitialData());
   const [lang, setLang] = useState<Language>(() => loadInitialLanguage());
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
-  const [displayUnit, setDisplayUnit] = useState<DisplayUnit>('minutes');
   const [rangeVal, setRangeVal] = useState<RangeFilter>('all');
   const [aggMode, setAggMode] = useState<AggMode>('weekday');
   const [fillMissingDays, setFillMissingDays] = useState(true);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
+  const [isDataMenuOpen, setIsDataMenuOpen] = useState(false);
+  const [activeViewTab, setActiveViewTab] = useState<'heatmap' | 'charts' | 'records'>('heatmap');
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const [timerState, setTimerState] = useState<TimerState>(() => loadTimerState());
+  const [selectedTimerMode, setSelectedTimerMode] = useState<TimerMode>(() =>
+    timerState.isRunning ? timerState.mode : 'countup'
+  );
+  const [pomodoroConfig, setPomodoroConfig] = useState<PomodoroConfig>(() => loadPomodoroConfig());
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const dataMenuRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   const dict = I18N[lang];
@@ -102,14 +127,185 @@ export default function App() {
     return () => window.clearInterval(id);
   }, [timerState.isRunning]);
 
+  const playTimerChime = useCallback(() => {
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, now + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 0.36);
+      });
+    } catch {
+      // ignore audio errors
+    }
+  }, []);
+
+  const recordMinutesToProject = useCallback(
+    (projectId: string, addedMins: number): Project | null => {
+      const targetProj = appData.projects.find((p) => p.id === projectId);
+      if (!targetProj || addedMins <= 0) return null;
+
+      const todayStr = formatDateStr(new Date());
+      const nextData: BackupData = {
+        ...appData,
+        projects: appData.projects.map((p) => {
+          if (p.id !== targetProj.id) return p;
+          const prevMins = Number(p.dailyRecords?.[todayStr]) || 0;
+          return {
+            ...p,
+            dailyRecords: {
+              ...(p.dailyRecords || {}),
+              [todayStr]: prevMins + addedMins,
+            },
+          };
+        }),
+      };
+      const persisted = persistAppData(nextData);
+      setAppData(persisted);
+      setSelectedProjectId(targetProj.id);
+      return targetProj;
+    },
+    [appData]
+  );
+
   // Sync browser tab title with running timer or localized page title
   useEffect(() => {
     if (timerState.isRunning && runningProject) {
-      document.title = `[${formatClock(elapsedSeconds)}] ${runningProject.name} — 10,000h`;
+      const titleSeconds =
+        timerState.mode === 'countup'
+          ? elapsedSeconds
+          : Math.max(0, timerState.targetSeconds - elapsedSeconds);
+      document.title = `[${formatClock(titleSeconds)}] ${runningProject.name} — 10,000h`;
     } else {
       document.title = dict.pageTitle;
     }
-  }, [timerState.isRunning, runningProject, elapsedSeconds, dict.pageTitle]);
+  }, [
+    timerState.isRunning,
+    timerState.mode,
+    timerState.targetSeconds,
+    runningProject,
+    elapsedSeconds,
+    dict.pageTitle,
+  ]);
+
+  // Auto-complete Countdown and Pomodoro phases when reaching 0
+  useEffect(() => {
+    if (!timerState.isRunning || timerState.mode === 'countup') return;
+    if (elapsedSeconds < timerState.targetSeconds) return;
+
+    if (timerState.mode === 'countdown') {
+      playTimerChime();
+      const addedMins = Math.max(1, Math.round(timerState.targetSeconds / 60));
+      const proj = timerState.projectId
+        ? recordMinutesToProject(timerState.projectId, addedMins)
+        : null;
+      const stopped: TimerState = {
+        isRunning: false,
+        mode: 'countdown',
+        projectId: null,
+        startTimeMs: 0,
+        targetSeconds: 0,
+      };
+      setTimerState(stopped);
+      persistTimerState(stopped);
+      if (proj) {
+        showToast(dict.timerCountdownDoneToast(addedMins, proj.name));
+      }
+    } else if (timerState.mode === 'pomodoro') {
+      playTimerChime();
+      if (timerState.pomodoroPhase !== 'break') {
+        const workMins = Math.max(1, Math.round(timerState.targetSeconds / 60));
+        const breakSecs =
+          timerState.pomodoroBreakSeconds !== undefined
+            ? timerState.pomodoroBreakSeconds
+            : pomodoroConfig.breakMinutes * 60;
+        const proj = timerState.projectId
+          ? recordMinutesToProject(timerState.projectId, workMins)
+          : null;
+
+        if (breakSecs > 0) {
+          const nextBreak: TimerState = {
+            isRunning: true,
+            mode: 'pomodoro',
+            projectId: timerState.projectId,
+            startTimeMs: Date.now(),
+            targetSeconds: breakSecs,
+            pomodoroPhase: 'break',
+            pomodoroBreakSeconds: breakSecs,
+          };
+          setNowMs(nextBreak.startTimeMs);
+          setTimerState(nextBreak);
+          persistTimerState(nextBreak);
+          if (proj) {
+            showToast(dict.timerPomodoroWorkDoneToast(workMins, proj.name, Math.round(breakSecs / 60)));
+          }
+        } else {
+          const stopped: TimerState = {
+            isRunning: false,
+            mode: 'pomodoro',
+            projectId: null,
+            startTimeMs: 0,
+            targetSeconds: 0,
+          };
+          setTimerState(stopped);
+          persistTimerState(stopped);
+          if (proj) {
+            showToast(dict.timerPomodoroWorkOnlyDoneToast(workMins, proj.name));
+          }
+        }
+      } else {
+        const stopped: TimerState = {
+          isRunning: false,
+          mode: 'pomodoro',
+          projectId: null,
+          startTimeMs: 0,
+          targetSeconds: 0,
+        };
+        setTimerState(stopped);
+        persistTimerState(stopped);
+        showToast(dict.timerPomodoroBreakDoneToast);
+      }
+    }
+  }, [
+    timerState,
+    elapsedSeconds,
+    playTimerChime,
+    recordMinutesToProject,
+    showToast,
+    dict,
+  ]);
+
+  // Close Data dropdown on outside click or Escape
+  useEffect(() => {
+    if (!isDataMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (dataMenuRef.current && !dataMenuRef.current.contains(e.target as Node)) {
+        setIsDataMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsDataMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isDataMenuOpen]);
 
   // Language handler
   const handleLangChange = (nextLang: Language) => {
@@ -117,59 +313,78 @@ export default function App() {
     persistLanguage(nextLang);
   };
 
+  const handlePomodoroConfigChange = (nextConfig: PomodoroConfig) => {
+    setPomodoroConfig(nextConfig);
+    persistPomodoroConfig(nextConfig);
+  };
+
   // Timer handlers
   const handleDiscardTimer = useCallback(
     (silent = false) => {
-      const reset: TimerState = { isRunning: false, projectId: null, startTimeMs: 0 };
+      const reset: TimerState = {
+        isRunning: false,
+        mode: selectedTimerMode,
+        projectId: null,
+        startTimeMs: 0,
+        targetSeconds: 0,
+      };
       setTimerState(reset);
       persistTimerState(reset);
       if (!silent) {
         showToast(dict.timerDiscardedToast);
       }
     },
-    [dict.timerDiscardedToast, showToast]
+    [dict.timerDiscardedToast, selectedTimerMode, showToast]
   );
 
-  const handleToggleTimer = () => {
+  const handleToggleTimer = (countdownTargetMins: number) => {
     if (!timerState.isRunning) {
       if (!activeProject) return;
+      const targetSeconds =
+        selectedTimerMode === 'countdown'
+          ? Math.max(1, countdownTargetMins) * 60
+          : selectedTimerMode === 'pomodoro'
+            ? pomodoroConfig.workMinutes * 60
+            : 0;
+
       const next: TimerState = {
         isRunning: true,
+        mode: selectedTimerMode,
         projectId: activeProject.id,
         startTimeMs: Date.now(),
+        targetSeconds,
+        pomodoroPhase: selectedTimerMode === 'pomodoro' ? 'work' : undefined,
+        pomodoroBreakSeconds:
+          selectedTimerMode === 'pomodoro' ? pomodoroConfig.breakMinutes * 60 : undefined,
       };
       setNowMs(next.startTimeMs);
       setTimerState(next);
       persistTimerState(next);
     } else {
+      const wasBreak =
+        timerState.mode === 'pomodoro' && timerState.pomodoroPhase === 'break';
       const elapsed = Math.max(0, Math.floor((Date.now() - timerState.startTimeMs) / 1000));
-      const targetProj = appData.projects.find((p) => p.id === timerState.projectId);
-      const addedMins = getPendingMinutes(elapsed);
+      const targetProjId = timerState.projectId;
+      const addedMins = wasBreak ? 0 : getPendingMinutes(elapsed);
 
-      const stopped: TimerState = { isRunning: false, projectId: null, startTimeMs: 0 };
+      const stopped: TimerState = {
+        isRunning: false,
+        mode: timerState.mode,
+        projectId: null,
+        startTimeMs: 0,
+        targetSeconds: 0,
+      };
       setTimerState(stopped);
       persistTimerState(stopped);
 
-      if (targetProj && addedMins > 0) {
-        const todayStr = formatDateStr(new Date());
-        const nextData: BackupData = {
-          ...appData,
-          projects: appData.projects.map((p) => {
-            if (p.id !== targetProj.id) return p;
-            const prevMins = Number(p.dailyRecords?.[todayStr]) || 0;
-            return {
-              ...p,
-              dailyRecords: {
-                ...(p.dailyRecords || {}),
-                [todayStr]: prevMins + addedMins,
-              },
-            };
-          }),
-        };
-        const persisted = persistAppData(nextData);
-        setAppData(persisted);
-        setSelectedProjectId(targetProj.id);
-        showToast(dict.timerSavedToast(addedMins, targetProj.name, formatDisplayDate(todayStr, lang)));
+      if (wasBreak) {
+        showToast(dict.timerPomodoroBreakDoneToast);
+      } else if (targetProjId && addedMins > 0) {
+        const proj = recordMinutesToProject(targetProjId, addedMins);
+        if (proj) {
+          const todayStr = formatDateStr(new Date());
+          showToast(dict.timerSavedToast(addedMins, proj.name, formatDisplayDate(todayStr, lang)));
+        }
       } else {
         showToast(dict.timerTooShortToast, true);
       }
@@ -251,6 +466,44 @@ export default function App() {
     showToast(dict.projDeletedToast(target.name));
   };
 
+  const handleAddMilestone = (title: string, targetHours: number) => {
+    if (!activeProject) return;
+    const current = resolveProjectMilestones(activeProject, dict);
+    const nextMilestones = [
+      ...current,
+      { id: generateId(), title, targetHours },
+    ].sort((a, b) => a.targetHours - b.targetHours);
+
+    const nextData: BackupData = {
+      ...appData,
+      projects: appData.projects.map((p) =>
+        p.id === activeProject.id ? { ...p, milestones: nextMilestones } : p
+      ),
+    };
+    const persisted = persistAppData(nextData);
+    setAppData(persisted);
+    showToast(dict.milestoneAddedToast(title));
+  };
+
+  const handleDeleteMilestone = (milestoneId: string) => {
+    if (!activeProject) return;
+    const current = resolveProjectMilestones(activeProject, dict);
+    const target = current.find((m) => m.id === milestoneId);
+    const nextMilestones = current.filter((m) => m.id !== milestoneId);
+
+    const nextData: BackupData = {
+      ...appData,
+      projects: appData.projects.map((p) =>
+        p.id === activeProject.id ? { ...p, milestones: nextMilestones } : p
+      ),
+    };
+    const persisted = persistAppData(nextData);
+    setAppData(persisted);
+    if (target) {
+      showToast(dict.milestoneDeletedToast(target.title));
+    }
+  };
+
   // JSON Import / Export / Reset handlers
   const handleJsonFile = useCallback(
     (file: File | undefined) => {
@@ -306,6 +559,19 @@ export default function App() {
     setSelectedProjectId(null);
     showToast(dict.toastReset);
   };
+
+  const handleSyncImport = useCallback(
+    (parsed: BackupData) => {
+      if (timerState.isRunning) {
+        handleDiscardTimer(true);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      setAppData(parsed);
+      setSelectedProjectId(null);
+      showToast(dict.syncSuccessToast);
+    },
+    [dict.syncSuccessToast, handleDiscardTimer, showToast, timerState.isRunning]
+  );
 
   // Global drag & drop JSON import
   useEffect(() => {
@@ -404,15 +670,22 @@ export default function App() {
       bestDay,
       last7Count: last7.length || 1,
       sumLast7,
+      sumPrev7,
+      hasPrev7: prev7.length > 0 && sumPrev7 > 0,
       trendDiffPct,
       pctActive,
       minDay,
     };
   }, [filteredAllDays, fullTimelineAllDays, dailyGoal]);
 
-  const exportDateStr = appData.exportedAt
-    ? new Date(appData.exportedAt).toLocaleString(dict.locale)
-    : null;
+  const todayStr = formatDateStr(new Date());
+  const todayMins = activeProject ? Number(activeProject.dailyRecords?.[todayStr]) || 0 : 0;
+  const todayRemainingMins = Math.max(0, dailyGoal - todayMins);
+  const todayHoursStr = `${(todayMins / 60).toLocaleString(dict.locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })} ${dict.unitHourWord}`;
+  const dailyGoalStr = formatMinutesReadable(dailyGoal, dict);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -423,9 +696,14 @@ export default function App() {
             <div className="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-mono font-bold text-sm tracking-tight shrink-0">
               10K
             </div>
-            <h1 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight whitespace-nowrap shrink-0">
-              {dict.appTitle}
-            </h1>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight whitespace-nowrap">
+                {dict.appTitle}
+              </h1>
+              <p className="text-[11px] text-slate-500 hidden sm:block truncate">
+                {dict.appSubtitle}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -460,217 +738,260 @@ export default function App() {
               })}
             </div>
 
-            {/* Unit Toggle */}
-            <div
-              className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-xs font-medium"
-              role="group"
-              aria-label="Display Unit"
+            {/* Range Filter */}
+            <select
+              id="range-select"
+              aria-label={dict.rangeLabel}
+              value={rangeVal}
+              onChange={(e) => setRangeVal(e.target.value as RangeFilter)}
+              className="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
             >
+              {(['all', '7', '14', '30', 'month'] as RangeFilter[]).map((key) => (
+                <option key={key} value={key}>
+                  {dict.rangeOptions[key]}
+                </option>
+              ))}
+            </select>
+
+            {/* Data Menu Dropdown */}
+            <div className="relative" ref={dataMenuRef}>
               <button
                 type="button"
-                onClick={() => setDisplayUnit('minutes')}
-                className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  displayUnit === 'minutes'
-                    ? 'bg-white text-slate-900 font-semibold shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                onClick={() => setIsDataMenuOpen((prev) => !prev)}
+                aria-expanded={isDataMenuOpen}
+                aria-haspopup="menu"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors whitespace-nowrap shrink-0"
               >
-                {dict.unitMin}
+                <Database className="w-3.5 h-3.5 text-slate-500" />
+                <span>{dict.dataMenuBtn}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+                    isDataMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
-              <button
-                type="button"
-                onClick={() => setDisplayUnit('hours')}
-                className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  displayUnit === 'hours'
-                    ? 'bg-white text-slate-900 font-semibold shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {dict.unitHour}
-              </button>
+
+              {isDataMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-40"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsDataMenuOpen(false);
+                      setIsSyncModalOpen(true);
+                    }}
+                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <span>{dict.syncCodeBtn}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsDataMenuOpen(false);
+                      fileInputRef.current?.click();
+                    }}
+                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                    <span>{dict.importBtn}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsDataMenuOpen(false);
+                      handleExportJson();
+                    }}
+                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>{dict.exportBtn}</span>
+                  </button>
+
+                  <div className="my-1 border-t border-slate-100" />
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsDataMenuOpen(false);
+                      handleResetSample();
+                    }}
+                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-700 flex items-center gap-2.5"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                    <span>{dict.resetBtn}</span>
+                  </button>
+                </div>
+              )}
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                className="hidden"
+                onChange={(e) => {
+                  handleJsonFile(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
             </div>
-
-            {/* Import JSON */}
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>{dict.importBtn}</span>
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json,application/json"
-              className="hidden"
-              onChange={(e) => {
-                handleJsonFile(e.target.files?.[0]);
-                e.target.value = '';
-              }}
-            />
-
-            {/* Export JSON */}
-            <button
-              type="button"
-              onClick={handleExportJson}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>{dict.exportBtn}</span>
-            </button>
-
-            {/* Sample Data */}
-            <button
-              type="button"
-              onClick={handleResetSample}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 transition-colors whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{dict.resetBtn}</span>
-            </button>
           </div>
         </div>
       </header>
 
-      {/* Metadata & Drag-Drop Strip */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+      {/* Drag & Drop Overlay */}
+      {isDraggingFile && (
+        <div className="fixed inset-0 z-50 bg-blue-600/10 backdrop-blur-[2px] border-4 border-dashed border-blue-600 flex items-center justify-center p-6 pointer-events-none">
+          <div className="bg-white px-6 py-4 rounded-xl shadow-lg border border-blue-200 text-sm font-semibold text-blue-700">
+            {dict.dropActiveText}
+          </div>
+        </div>
+      )}
+
+      {/* Floating Toast */}
+      {toast && (
         <div
-          className={`rounded-xl border border-dashed px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs transition-colors ${
-            isDraggingFile
-              ? 'border-blue-600 bg-blue-50 text-blue-800'
-              : 'border-slate-200 bg-white text-slate-500'
+          role="status"
+          className={`fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl shadow-lg border text-xs font-semibold ${
+            toast.isError
+              ? 'bg-red-50 border-red-200 text-red-700'
+              : 'bg-slate-900 border-slate-800 text-white'
           }`}
         >
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {isDraggingFile ? (
-              <span className="font-semibold text-blue-700">{dict.dropActiveText}</span>
-            ) : (
-              <>
-                <span className="text-slate-600 font-medium">
-                  {dict.updatedAt(exportDateStr, appData.projects.length)}
-                </span>
-                <span aria-hidden="true" className="text-slate-300">
-                  ·
-                </span>
-                <span>
-                  {dict.dropHintPrefix}{' '}
-                  <strong className="font-semibold text-slate-700">{dict.dropHintStrong}</strong>{' '}
-                  <code className="font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">
-                    10000hours-backup-*.json
-                  </code>{' '}
-                  {dict.dropHintSuffix}
-                </span>
-              </>
-            )}
-          </div>
-
-          {toast && (
-            <span
-              role="status"
-              className={`font-semibold text-xs ${
-                toast.isError ? 'text-red-700' : 'text-emerald-700'
-              }`}
-            >
-              {toast.text}
-            </span>
-          )}
+          {toast.text}
         </div>
-      </div>
+      )}
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
-        {/* Project Tabs, Edit Button, Timeframe Filter & Live Timer Bar */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+        {/* Project Tabs + Today Goal */}
         <section className="bg-white p-5 rounded-xl border border-slate-200 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {sortedProjects.map((p) => {
-                const totalMins = Object.values(p.dailyRecords || {}).reduce(
-                  (s, v) => s + (Number(v) || 0),
-                  0
-                );
-                const isActive = activeProject?.id === p.id;
-                const isTimingThis = timerState.isRunning && timerState.projectId === p.id;
+          <div className="flex flex-wrap items-center gap-2">
+            {sortedProjects.map((p) => {
+              const totalMins = Object.values(p.dailyRecords || {}).reduce(
+                (s, v) => s + (Number(v) || 0),
+                0
+              );
+              const isActive = activeProject?.id === p.id;
+              const isTimingThis = timerState.isRunning && timerState.projectId === p.id;
 
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setSelectedProjectId(p.id)}
-                    className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 border whitespace-nowrap shrink-0 ${
-                      isActive
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setSelectedProjectId(p.id)}
+                  className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 border whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {isTimingThis && (
+                    <span
+                      aria-hidden="true"
+                      className="w-2 h-2 rounded-full bg-red-500 animate-pulse"
+                    />
+                  )}
+                  <span>{p.name}</span>
+                  <span
+                    className={`font-mono text-xs tabular-nums ${
+                      isActive ? 'text-slate-300' : 'text-slate-500'
                     }`}
                   >
-                    {isTimingThis && (
-                      <span
-                        aria-hidden="true"
-                        className="w-2 h-2 rounded-full bg-red-500 animate-pulse"
-                      />
-                    )}
-                    <span>{p.name}</span>
-                    <span
-                      className={`font-mono text-xs tabular-nums ${
-                        isActive ? 'text-slate-300' : 'text-slate-500'
-                      }`}
-                    >
-                      {(totalMins / 60).toFixed(1)}
-                      {dict.unitHourShort}
-                    </span>
-                    {p.isArchived && (
-                      <span className="text-[11px] opacity-75">{dict.archivedTag}</span>
-                    )}
-                  </button>
-                );
-              })}
+                    {(totalMins / 60).toLocaleString(dict.locale, {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    })}{' '}
+                    {dict.unitHourWord}
+                  </span>
+                  {p.isArchived && (
+                    <span className="text-[11px] opacity-75">{dict.archivedTag}</span>
+                  )}
+                </button>
+              );
+            })}
 
-              <button
-                type="button"
-                onClick={() => setIsEditModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition-colors whitespace-nowrap shrink-0"
-              >
-                <Pencil className="w-3.5 h-3.5 text-slate-500" />
-                <span>{dict.editProjectsBtn}</span>
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label htmlFor="range-select" className="text-xs font-medium text-slate-500 whitespace-nowrap">
-                {dict.rangeLabel}
-              </label>
-              <select
-                id="range-select"
-                value={rangeVal}
-                onChange={(e) => setRangeVal(e.target.value as RangeFilter)}
-                className="text-xs sm:text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              >
-                {(['all', '7', '14', '30', 'month'] as RangeFilter[]).map((key) => (
-                  <option key={key} value={key}>
-                    {dict.rangeOptions[key]}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsEditModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Pencil className="w-3.5 h-3.5 text-slate-500" />
+              <span>{dict.editProjectsBtn}</span>
+            </button>
           </div>
 
-          <LiveTimerBar
-            timerState={timerState}
-            elapsedSeconds={elapsedSeconds}
-            runningProject={runningProject}
-            dict={dict}
-            onToggle={handleToggleTimer}
-            onDiscard={() => handleDiscardTimer(false)}
-          />
+          {activeProject && (
+            <div className="pt-3.5 border-t border-slate-100 flex flex-wrap items-end justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  {dict.todayGoalHeading}
+                </div>
+                <div className="text-base sm:text-lg font-bold text-slate-900">
+                  {todayRemainingMins > 0
+                    ? dict.todayGoalRemaining(
+                        formatMinutesReadable(todayRemainingMins, dict),
+                        dailyGoalStr
+                      )
+                    : dict.todayGoalMet(dailyGoalStr)}
+                </div>
+                <div className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                  <CheckCircle2
+                    className={`w-3.5 h-3.5 ${
+                      todayRemainingMins === 0 ? 'text-emerald-600' : 'text-slate-400'
+                    }`}
+                  />
+                  <span>{dict.todayLogged(todayHoursStr)}</span>
+                </div>
+              </div>
+
+              <div className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+                <Info className="w-3.5 h-3.5 shrink-0" />
+                <span>{dict.todayGoalNote}</span>
+              </div>
+            </div>
+          )}
         </section>
+
+        {/* Live Timer Bar */}
+        <LiveTimerBar
+          timerState={timerState}
+          selectedMode={selectedTimerMode}
+          pomodoroConfig={pomodoroConfig}
+          elapsedSeconds={elapsedSeconds}
+          countdownTargetMinutes={todayRemainingMins > 0 ? todayRemainingMins : dailyGoal}
+          runningProject={runningProject}
+          dict={dict}
+          onSelectMode={setSelectedTimerMode}
+          onChangePomodoroConfig={handlePomodoroConfigChange}
+          onToggle={() => handleToggleTimer(todayRemainingMins > 0 ? todayRemainingMins : dailyGoal)}
+          onDiscard={() => handleDiscardTimer(false)}
+        />
 
         {/* 10,000 Hours Master Progress Banner */}
         <MasterProgressBanner
           project={activeProject}
           fullTimeline={fullTimelineAllDays}
-          dailyGoal={dailyGoal}
           targetTotalMinutes={targetTotalMinutes}
           dict={dict}
+        />
+
+        {/* Inspiring Milestones */}
+        <MilestonesSection
+          project={activeProject}
+          fullTimeline={fullTimelineAllDays}
+          targetTotalMinutes={targetTotalMinutes}
+          dict={dict}
+          onAddMilestone={handleAddMilestone}
+          onDeleteMilestone={handleDeleteMilestone}
         />
 
         {/* KPI Grid */}
@@ -738,95 +1059,161 @@ export default function App() {
           </div>
         </section>
 
-        {/* Trend Comparison Strip */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white px-5 py-4 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs text-slate-500">{dict.trend1Label}</p>
-              <p className="text-sm sm:text-base font-bold text-slate-900 mt-0.5 tabular-nums">
-                {activeProject
-                  ? dict.trend1Val(
-                      formatMinutesReadable(kpiStats.sumLast7, dict),
-                      Math.round(kpiStats.sumLast7 / kpiStats.last7Count)
-                    )
-                  : '--'}
-              </p>
+        {/* Weekly Signal & Today's Suggestion */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-xs font-medium text-slate-500">{dict.weeklySignalHeading}</div>
+                <div className="text-base sm:text-lg font-bold text-slate-900 mt-0.5">
+                  {!activeProject || kpiStats.trendDiffPct === null
+                    ? dict.weeklySteady
+                    : kpiStats.trendDiffPct > 0
+                      ? dict.weeklyBetter
+                      : kpiStats.trendDiffPct === 0
+                        ? dict.weeklySteady
+                        : dict.weeklySlower}
+                </div>
+              </div>
+              {kpiStats.trendDiffPct !== null && (
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                    kpiStats.trendDiffPct >= 0
+                      ? 'bg-emerald-50 text-emerald-600'
+                      : 'bg-red-50 text-red-600'
+                  }`}
+                >
+                  {kpiStats.trendDiffPct >= 0 ? (
+                    <TrendingUp className="w-4 h-4" />
+                  ) : (
+                    <TrendingDown className="w-4 h-4" />
+                  )}
+                </div>
+              )}
             </div>
-            <span
-              className={`font-mono text-xs font-semibold whitespace-nowrap tabular-nums ${
-                kpiStats.trendDiffPct === null
-                  ? 'text-slate-400'
-                  : kpiStats.trendDiffPct >= 0
-                    ? 'text-emerald-700'
-                    : 'text-red-700'
-              }`}
-            >
-              {activeProject
-                ? kpiStats.trendDiffPct !== null
-                  ? `${kpiStats.trendDiffPct >= 0 ? '+' : ''}${kpiStats.trendDiffPct.toFixed(1)}%`
-                  : dict.trendNoCompare
-                : '--'}
-            </span>
+
+            <div className="flex flex-wrap items-center gap-6 sm:gap-10 pt-1">
+              <div>
+                <div className="text-[11px] text-slate-500">{dict.weeklyLast7}</div>
+                <div className="font-mono text-sm font-bold text-slate-900 tabular-nums mt-0.5">
+                  {activeProject ? formatMinutesReadable(kpiStats.sumLast7, dict) : '--'}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-slate-500">{dict.weeklyPrev7}</div>
+                <div className="font-mono text-sm font-bold text-slate-900 tabular-nums mt-0.5">
+                  {activeProject && kpiStats.hasPrev7
+                    ? formatMinutesReadable(kpiStats.sumPrev7, dict)
+                    : '--'}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-slate-500">{dict.weeklyChange}</div>
+                <div
+                  className={`font-mono text-sm font-bold tabular-nums mt-0.5 ${
+                    kpiStats.trendDiffPct === null
+                      ? 'text-slate-400'
+                      : kpiStats.trendDiffPct >= 0
+                        ? 'text-emerald-700'
+                        : 'text-red-700'
+                  }`}
+                >
+                  {activeProject && kpiStats.trendDiffPct !== null
+                    ? `${kpiStats.trendDiffPct >= 0 ? '+' : ''}${kpiStats.trendDiffPct.toFixed(1)}%`
+                    : '--'}
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="bg-white px-5 py-4 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs text-slate-500">{dict.trend2Label}</p>
-              <p className="text-sm sm:text-base font-bold text-slate-900 mt-0.5 tabular-nums">
-                {activeProject ? dict.trend2Val(kpiStats.pctActive.toFixed(1)) : '--'}
+          <div className="bg-amber-50/70 p-5 rounded-xl border border-amber-200/80 flex flex-col justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+              <span>{dict.todayTipHeading}</span>
+            </div>
+            <div className="space-y-1">
+              <div className="text-sm font-bold text-slate-900">
+                {todayRemainingMins === 0
+                  ? dict.todayTipDoneTitle
+                  : todayRemainingMins > 45
+                    ? dict.todayTipTwoTitle
+                    : dict.todayTipOneTitle}
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {todayRemainingMins === 0
+                  ? dict.todayTipDoneBody
+                  : todayRemainingMins > 45
+                    ? dict.todayTipTwoBody(
+                        Math.floor(todayRemainingMins / 2),
+                        Math.ceil(todayRemainingMins / 2)
+                      )
+                    : dict.todayTipOneBody(todayRemainingMins)}
               </p>
             </div>
-            <span className="font-mono text-xs text-slate-500 whitespace-nowrap tabular-nums">
-              {activeProject ? dict.trend2Sub(kpiStats.activeCount, kpiStats.spanDays) : '--'}
-            </span>
-          </div>
-
-          <div className="bg-white px-5 py-4 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs text-slate-500">{dict.trend3Label}</p>
-              <p className="text-sm sm:text-base font-bold text-slate-900 mt-0.5 tabular-nums">
-                {activeProject && kpiStats.minDay
-                  ? formatMinutesReadable(kpiStats.minDay.minutes, dict)
-                  : '--'}
-              </p>
-            </div>
-            <span className="font-mono text-xs text-slate-500 whitespace-nowrap tabular-nums">
-              {activeProject && kpiStats.minDay
-                ? formatDisplayDate(kpiStats.minDay.dateStr, lang)
-                : '--'}
-            </span>
           </div>
         </section>
 
-        {/* Charts */}
-        <ChartsSection
-          filteredChart={filteredChart}
-          filteredAllDays={filteredAllDays}
-          dailyGoal={dailyGoal}
-          displayUnit={displayUnit}
-          aggMode={aggMode}
-          onAggModeChange={setAggMode}
-          fillMissingDays={fillMissingDays}
-          onFillMissingChange={setFillMissingDays}
-          lang={lang}
-          dict={dict}
-        />
+        {/* Tabbed Views: Heatmap / Charts / Activity Log */}
+        <section className="space-y-4">
+          <div className="inline-flex rounded-xl bg-slate-200/70 p-1 border border-slate-200 text-xs sm:text-sm font-semibold">
+            {(
+              [
+                { id: 'heatmap', label: dict.viewTabs.heatmap },
+                { id: 'charts', label: dict.viewTabs.charts },
+                { id: 'records', label: dict.viewTabs.records },
+              ] as const
+            ).map((tab) => {
+              const active = activeViewTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveViewTab(tab.id)}
+                  className={`px-4 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+                    active
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Calendar Heatmap */}
-        <ActivityHeatmap
-          fullTimeline={fullTimelineAllDays}
-          dailyGoal={dailyGoal}
-          lang={lang}
-          dict={dict}
-        />
+          {activeViewTab === 'heatmap' && (
+            <ActivityHeatmap
+              fullTimeline={fullTimelineAllDays}
+              dailyGoal={dailyGoal}
+              lang={lang}
+              dict={dict}
+            />
+          )}
 
-        {/* Daily Activity Log Table */}
-        <RecordsTable
-          filtered={filteredAllDays}
-          dailyGoal={dailyGoal}
-          lang={lang}
-          dict={dict}
-        />
+          {activeViewTab === 'charts' && (
+            <ChartsSection
+              filteredChart={filteredChart}
+              filteredAllDays={filteredAllDays}
+              dailyGoal={dailyGoal}
+              displayUnit="hours"
+              aggMode={aggMode}
+              onAggModeChange={setAggMode}
+              fillMissingDays={fillMissingDays}
+              onFillMissingChange={setFillMissingDays}
+              lang={lang}
+              dict={dict}
+            />
+          )}
+
+          {activeViewTab === 'records' && (
+            <RecordsTable
+              filtered={filteredAllDays}
+              dailyGoal={dailyGoal}
+              lang={lang}
+              dict={dict}
+            />
+          )}
+        </section>
       </main>
 
       <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
@@ -842,6 +1229,15 @@ export default function App() {
         onAddProject={handleAddProject}
         onUpdateProject={handleUpdateProject}
         onDeleteProject={handleDeleteProject}
+      />
+
+      {/* Sync Code Modal */}
+      <SyncCodeModal
+        isOpen={isSyncModalOpen}
+        appData={appData}
+        dict={dict}
+        onClose={() => setIsSyncModalOpen(false)}
+        onImportData={handleSyncImport}
       />
     </div>
   );

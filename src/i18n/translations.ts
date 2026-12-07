@@ -4,6 +4,7 @@ export interface TranslationDict {
   locale: string;
   pageTitle: string;
   appTitle: string;
+  appSubtitle: string;
   updatedAt: (dt: string | null, n: number) => string;
   unitMin: string;
   unitHour: string;
@@ -14,6 +15,26 @@ export interface TranslationDict {
   importBtn: string;
   exportBtn: string;
   resetBtn: string;
+  dataMenuBtn: string;
+  syncCodeBtn: string;
+  viewTabs: {
+    heatmap: string;
+    charts: string;
+    records: string;
+  };
+  syncModalTitle: string;
+  syncExportHeading: string;
+  syncExportDesc: string;
+  syncCopyBtn: string;
+  syncCopiedBtn: string;
+  syncLengthLabel: (chars: number) => string;
+  syncImportHeading: string;
+  syncImportDesc: string;
+  syncPasteBtn: string;
+  syncPlaceholder: string;
+  syncApplyBtn: string;
+  syncSuccessToast: string;
+  syncBadCodeToast: string;
   editProjectsBtn: string;
   dropHintPrefix: string;
   dropHintStrong: string;
@@ -23,6 +44,23 @@ export interface TranslationDict {
   rangeLabel: string;
   rangeOptions: Record<RangeFilter, string>;
   timerLabel: string;
+  timerModes: {
+    countdown: string;
+    countup: string;
+    pomodoro: (work: number, brk: number) => string;
+  };
+  timerCountdownReady: (mins: number) => string;
+  timerPomodoroReady: (work: number, brk: number) => string;
+  timerPomodoroWorkBadge: (work: number) => string;
+  timerPomodoroBreakBadge: (brk: number) => string;
+  timerPomodoroBreakHint: (work: number, brk: number) => string;
+  timerPomodoroWorkDoneToast: (mins: number, name: string, brk: number) => string;
+  timerPomodoroWorkOnlyDoneToast: (mins: number, name: string) => string;
+  timerPomodoroBreakDoneToast: string;
+  timerPomodoroWorkLabel: string;
+  timerPomodoroBreakLabel: string;
+  timerCountdownDoneToast: (mins: number, name: string) => string;
+  timerStopBreak: string;
   timerStart: string;
   timerStop: string;
   timerDiscard: string;
@@ -57,6 +95,45 @@ export interface TranslationDict {
   forecastText: (avg: number, days: string, yrs: string, dateStr: string) => string;
   forecastDone: string;
   forecastNoData: string;
+  bannerOnTrack: string;
+  bannerCompleted: string;
+  bannerRemainingLabel: string;
+  bannerNextMilestoneLabel: string;
+  bannerNextMilestoneSub: (targetH: string, remH: string) => string;
+  bannerTotalGoalLabel: string;
+  bannerStartDateLabel: string;
+  bannerCurrentStreakLabel: string;
+  bannerDaysUnit: string;
+  bannerForecastShort: (dateStr: string) => string;
+  todayGoalHeading: string;
+  todayGoalRemaining: (remStr: string, goalStr: string) => string;
+  todayGoalMet: (goalStr: string) => string;
+  todayLogged: (loggedStr: string) => string;
+  todayGoalNote: string;
+  weeklySignalHeading: string;
+  weeklyBetter: string;
+  weeklySteady: string;
+  weeklySlower: string;
+  weeklyLast7: string;
+  weeklyPrev7: string;
+  weeklyChange: string;
+  todayTipHeading: string;
+  todayTipTwoTitle: string;
+  todayTipTwoBody: (m1: number, m2: number) => string;
+  todayTipOneTitle: string;
+  todayTipOneBody: (rem: number) => string;
+  todayTipDoneTitle: string;
+  todayTipDoneBody: string;
+  milestonesTitle: string;
+  milestonesNext: (title: string, hours: string, remHours: string) => string;
+  milestonesAllDone: string;
+  milestoneAddBtn: string;
+  milestoneNamePlaceholder: string;
+  milestoneHoursPlaceholder: string;
+  milestoneSaveBtn: string;
+  milestoneAddedToast: (title: string) => string;
+  milestoneDeletedToast: (title: string) => string;
+  defaultMilestones: { targetHours: number; title: string }[];
   kpi1Title: string;
   kpi1Sub: (mins: string, active: number, span: number) => string;
   kpi2Title: string;
@@ -127,6 +204,7 @@ export const I18N: Record<Language, TranslationDict> = {
     locale: 'vi-VN',
     pageTitle: '10,000 Giờ — Bảng theo dõi tiến độ',
     appTitle: 'Theo dõi tiến độ 10,000 Giờ',
+    appSubtitle: 'Mỗi ngày một bước nhỏ, tiến gần hơn đến mục tiêu dài hạn.',
     updatedAt: (dt, n) => (dt ? `Cập nhật lúc ${dt} · ${n} dự án` : `${n} dự án`),
     unitMin: 'Phút',
     unitHour: 'Giờ',
@@ -137,6 +215,26 @@ export const I18N: Record<Language, TranslationDict> = {
     importBtn: 'Import JSON',
     exportBtn: 'Export JSON',
     resetBtn: 'Dữ liệu mẫu',
+    dataMenuBtn: 'Dữ liệu',
+    syncCodeBtn: 'Mã đồng bộ (Copy / Paste)',
+    viewTabs: {
+      heatmap: 'Heatmap',
+      charts: 'Biểu đồ',
+      records: 'Nhật ký',
+    },
+    syncModalTitle: 'Đồng bộ bằng mã (Sync Code)',
+    syncExportHeading: 'Xuất mã đồng bộ',
+    syncExportDesc: 'Sao chép đoạn mã dưới đây để gửi sang điện thoại hoặc thiết bị khác.',
+    syncCopyBtn: 'Sao chép mã',
+    syncCopiedBtn: 'Đã sao chép!',
+    syncLengthLabel: (chars) => `${chars} ký tự`,
+    syncImportHeading: 'Nhập mã đồng bộ',
+    syncImportDesc: 'Dán mã đồng bộ từ thiết bị khác vào ô dưới để khôi phục toàn bộ dữ liệu.',
+    syncPasteBtn: 'Dán',
+    syncPlaceholder: 'Dán mã 10KH1:... vào đây',
+    syncApplyBtn: 'Khôi phục dữ liệu',
+    syncSuccessToast: 'Đã đồng bộ dữ liệu từ mã thành công!',
+    syncBadCodeToast: 'Mã đồng bộ không hợp lệ hoặc bị thiếu ký tự.',
     editProjectsBtn: 'Chỉnh sửa',
     dropHintPrefix: 'Mẹo: Bạn có thể',
     dropHintStrong: 'kéo thả trực tiếp',
@@ -152,6 +250,28 @@ export const I18N: Record<Language, TranslationDict> = {
       month: 'Tháng gần nhất',
     },
     timerLabel: 'Bộ đếm giờ trực tiếp',
+    timerModes: {
+      countdown: 'Count Down',
+      countup: 'Count Up',
+      pomodoro: (work, brk) => `Pomodoro (${work}+${brk})`,
+    },
+    timerCountdownReady: (mins) => `Đếm ngược ${mins} phút mục tiêu hôm nay`,
+    timerPomodoroReady: (work, brk) =>
+      brk > 0 ? `${work} phút tập trung + ${brk} phút nghỉ` : `${work} phút tập trung liên tục`,
+    timerPomodoroWorkBadge: (work) => `Tập trung ${work}p`,
+    timerPomodoroBreakBadge: (brk) => `Nghỉ ${brk}p`,
+    timerPomodoroBreakHint: (work, brk) =>
+      `Đang nghỉ ${brk} phút · Phiên ${work} phút đã được lưu`,
+    timerPomodoroWorkDoneToast: (mins, name, brk) =>
+      `Xong phiên +${mins} phút cho "${name}"! Bắt đầu nghỉ ${brk} phút.`,
+    timerPomodoroWorkOnlyDoneToast: (mins, name) =>
+      `Hoàn thành phiên +${mins} phút cho "${name}"!`,
+    timerPomodoroBreakDoneToast: 'Hết giờ nghỉ — sẵn sàng cho phiên mới!',
+    timerPomodoroWorkLabel: 'Phiên',
+    timerPomodoroBreakLabel: 'Nghỉ',
+    timerCountdownDoneToast: (mins, name) =>
+      `Hoàn thành đếm ngược! Đã lưu +${mins} phút cho "${name}".`,
+    timerStopBreak: 'Kết thúc nghỉ',
     timerStart: 'Start',
     timerStop: 'Stop & Lưu',
     timerDiscard: 'Hủy',
@@ -189,6 +309,56 @@ export const I18N: Record<Language, TranslationDict> = {
       `Với tốc độ ${avg}p/ngày: còn ~${days} ngày (~${yrs} năm, dự kiến ${dateStr})`,
     forecastDone: 'Đã hoàn thành mục tiêu!',
     forecastNoData: 'Chưa đủ dữ liệu dự báo',
+    bannerOnTrack: 'Đang đi đúng hướng',
+    bannerCompleted: 'Hoàn thành',
+    bannerRemainingLabel: 'Còn lại',
+    bannerNextMilestoneLabel: 'Cột mốc tiếp theo',
+    bannerNextMilestoneSub: (targetH, remH) => `${targetH} giờ (còn ${remH} giờ)`,
+    bannerTotalGoalLabel: 'Mục tiêu tổng',
+    bannerStartDateLabel: 'Ngày bắt đầu',
+    bannerCurrentStreakLabel: 'Chuỗi hiện tại',
+    bannerDaysUnit: 'ngày',
+    bannerForecastShort: (dateStr) => `Dự kiến hoàn thành vào ${dateStr}`,
+    todayGoalHeading: 'MỤC TIÊU HÔM NAY',
+    todayGoalRemaining: (remStr, goalStr) => `Còn ${remStr} để đạt ${goalStr}`,
+    todayGoalMet: (goalStr) => `Đã hoàn thành mục tiêu ${goalStr} hôm nay!`,
+    todayLogged: (loggedStr) => `Đã ghi nhận hôm nay: ${loggedStr}`,
+    todayGoalNote: 'Mục tiêu tính theo ngày có luyện tập',
+    weeklySignalHeading: 'Tín hiệu tuần này',
+    weeklyBetter: 'Bạn đang giữ nhịp tốt hơn tuần trước',
+    weeklySteady: 'Nhịp luyện tập đang giữ ổn định',
+    weeklySlower: 'Nhịp tuần này nhẹ hơn tuần trước một chút',
+    weeklyLast7: '7 ngày gần nhất',
+    weeklyPrev7: 'Tuần trước',
+    weeklyChange: 'Thay đổi',
+    todayTipHeading: 'GỢI Ý HÔM NAY',
+    todayTipTwoTitle: 'Chia thành 2 phiên nhỏ',
+    todayTipTwoBody: (m1, m2) =>
+      `Một phiên ${m1} phút và một phiên ${m2} phút là đủ để hoàn thành mục tiêu còn lại.`,
+    todayTipOneTitle: 'Chỉ cần thêm 1 phiên ngắn',
+    todayTipOneBody: (rem) => `Thêm ${rem} phút nữa là bạn chạm mốc mục tiêu hôm nay.`,
+    todayTipDoneTitle: 'Tuyệt vời! Bạn đã đạt mục tiêu',
+    todayTipDoneBody: 'Bạn đã hoàn thành mục tiêu hôm nay — có thể nghỉ ngơi hoặc học thêm nhẹ nhàng.',
+    milestonesTitle: 'Cột mốc cảm hứng',
+    milestonesNext: (title, hours, remHours) =>
+      `Tiếp theo: ${title} (${hours} giờ) · còn ${remHours} giờ`,
+    milestonesAllDone: 'Đã chinh phục toàn bộ cột mốc!',
+    milestoneAddBtn: 'Thêm cột mốc',
+    milestoneNamePlaceholder: 'Tên cột mốc (vd: Bằng B2, 100h đầu tiên...)',
+    milestoneHoursPlaceholder: 'Số giờ (vd: 300)',
+    milestoneSaveBtn: 'Lưu cột mốc',
+    milestoneAddedToast: (title) => `Đã thêm cột mốc "${title}"!`,
+    milestoneDeletedToast: (title) => `Đã xóa cột mốc "${title}".`,
+    defaultMilestones: [
+      { targetHours: 50, title: 'Khởi động' },
+      { targetHours: 100, title: 'Tăng tốc' },
+      { targetHours: 300, title: 'Đều đều' },
+      { targetHours: 500, title: 'Bền vững' },
+      { targetHours: 1000, title: 'Kiên Định' },
+      { targetHours: 2500, title: 'Ghê quá' },
+      { targetHours: 5000, title: 'Quá ghê' },
+      { targetHours: 10000, title: 'Sifuuu' },
+    ],
     kpi1Title: 'Tổng thời gian (Khoảng lọc)',
     kpi1Sub: (mins, active, span) => `${mins} phút trong ${active}/${span} ngày`,
     kpi2Title: 'Trung bình / ngày',
@@ -268,6 +438,7 @@ export const I18N: Record<Language, TranslationDict> = {
     locale: 'en-US',
     pageTitle: '10,000 Hours — Progress Dashboard',
     appTitle: '10,000 Hours Progress Tracker',
+    appSubtitle: 'Small steps every day toward long-term mastery.',
     updatedAt: (dt, n) =>
       dt ? `Updated ${dt} · ${n} project${n !== 1 ? 's' : ''}` : `${n} projects`,
     unitMin: 'Minutes',
@@ -279,6 +450,26 @@ export const I18N: Record<Language, TranslationDict> = {
     importBtn: 'Import JSON',
     exportBtn: 'Export JSON',
     resetBtn: 'Sample Data',
+    dataMenuBtn: 'Data',
+    syncCodeBtn: 'Sync Code (Copy / Paste)',
+    viewTabs: {
+      heatmap: 'Heatmap',
+      charts: 'Charts',
+      records: 'Activity Log',
+    },
+    syncModalTitle: 'Sync via Code',
+    syncExportHeading: 'Export Sync Code',
+    syncExportDesc: 'Copy this compact code to transfer your data to a phone or another device.',
+    syncCopyBtn: 'Copy Code',
+    syncCopiedBtn: 'Copied!',
+    syncLengthLabel: (chars) => `${chars} chars`,
+    syncImportHeading: 'Import Sync Code',
+    syncImportDesc: 'Paste a sync code from another device below to restore your data.',
+    syncPasteBtn: 'Paste',
+    syncPlaceholder: 'Paste 10KH1:... code here',
+    syncApplyBtn: 'Restore Data',
+    syncSuccessToast: 'Data synced from code successfully!',
+    syncBadCodeToast: 'Invalid or incomplete sync code.',
     editProjectsBtn: 'Edit',
     dropHintPrefix: 'Tip: You can',
     dropHintStrong: 'drag & drop',
@@ -294,6 +485,28 @@ export const I18N: Record<Language, TranslationDict> = {
       month: 'Latest month',
     },
     timerLabel: 'Live Timer',
+    timerModes: {
+      countdown: 'Count Down',
+      countup: 'Count Up',
+      pomodoro: (work, brk) => `Pomodoro (${work}+${brk})`,
+    },
+    timerCountdownReady: (mins) => `Count down ${mins} min for today's goal`,
+    timerPomodoroReady: (work, brk) =>
+      brk > 0 ? `${work} min focus + ${brk} min break` : `${work} min uninterrupted focus`,
+    timerPomodoroWorkBadge: (work) => `Focus ${work}m`,
+    timerPomodoroBreakBadge: (brk) => `Break ${brk}m`,
+    timerPomodoroBreakHint: (work, brk) =>
+      `On ${brk}-min break · ${work}m focus session already saved`,
+    timerPomodoroWorkDoneToast: (mins, name, brk) =>
+      `Session done! Saved +${mins} min to "${name}". Starting ${brk}-min break.`,
+    timerPomodoroWorkOnlyDoneToast: (mins, name) =>
+      `Session complete! Saved +${mins} min to "${name}".`,
+    timerPomodoroBreakDoneToast: 'Break finished — ready for the next session!',
+    timerPomodoroWorkLabel: 'Focus',
+    timerPomodoroBreakLabel: 'Break',
+    timerCountdownDoneToast: (mins, name) =>
+      `Countdown complete! Saved +${mins} min to "${name}".`,
+    timerStopBreak: 'End Break',
     timerStart: 'Start',
     timerStop: 'Stop & Save',
     timerDiscard: 'Discard',
@@ -331,6 +544,56 @@ export const I18N: Record<Language, TranslationDict> = {
       `At ${avg}m/day pace: ~${days} days left (~${yrs} yrs, est. ${dateStr})`,
     forecastDone: 'Master goal completed!',
     forecastNoData: 'Not enough data to forecast',
+    bannerOnTrack: 'On track',
+    bannerCompleted: 'Done',
+    bannerRemainingLabel: 'Remaining',
+    bannerNextMilestoneLabel: 'Next Milestone',
+    bannerNextMilestoneSub: (targetH, remH) => `${targetH} hrs (${remH} hrs left)`,
+    bannerTotalGoalLabel: 'Total Goal',
+    bannerStartDateLabel: 'Start Date',
+    bannerCurrentStreakLabel: 'Current Streak',
+    bannerDaysUnit: 'days',
+    bannerForecastShort: (dateStr) => `Estimated completion on ${dateStr}`,
+    todayGoalHeading: "TODAY'S GOAL",
+    todayGoalRemaining: (remStr, goalStr) => `${remStr} left to reach ${goalStr}`,
+    todayGoalMet: (goalStr) => `Today's ${goalStr} goal completed!`,
+    todayLogged: (loggedStr) => `Logged today: ${loggedStr}`,
+    todayGoalNote: 'Goal tracked per active practice day',
+    weeklySignalHeading: "This week's signal",
+    weeklyBetter: "You're keeping a stronger pace than last week",
+    weeklySteady: 'Your practice pace is holding steady',
+    weeklySlower: 'This week is slightly lighter than last week',
+    weeklyLast7: 'Last 7 days',
+    weeklyPrev7: 'Previous week',
+    weeklyChange: 'Change',
+    todayTipHeading: "TODAY'S SUGGESTION",
+    todayTipTwoTitle: 'Split into 2 short sessions',
+    todayTipTwoBody: (m1, m2) =>
+      `One ${m1}-min session and one ${m2}-min session will finish today's goal.`,
+    todayTipOneTitle: 'Just 1 short session left',
+    todayTipOneBody: (rem) => `${rem} more minutes to hit today's target.`,
+    todayTipDoneTitle: "Great job! Today's goal is met",
+    todayTipDoneBody: 'You hit your target today — rest well or do a light bonus session.',
+    milestonesTitle: 'Inspiring Milestones',
+    milestonesNext: (title, hours, remHours) =>
+      `Next: ${title} (${hours} hrs) · ${remHours} hrs left`,
+    milestonesAllDone: 'All milestones conquered!',
+    milestoneAddBtn: 'Add Milestone',
+    milestoneNamePlaceholder: 'Milestone name (e.g. B2 Certificate, First 100h...)',
+    milestoneHoursPlaceholder: 'Hours (e.g. 300)',
+    milestoneSaveBtn: 'Save Milestone',
+    milestoneAddedToast: (title) => `Added milestone "${title}"!`,
+    milestoneDeletedToast: (title) => `Removed milestone "${title}".`,
+    defaultMilestones: [
+      { targetHours: 50, title: 'Spark' },
+      { targetHours: 100, title: 'Awaken' },
+      { targetHours: 300, title: 'Momentum' },
+      { targetHours: 500, title: 'Grounded' },
+      { targetHours: 1000, title: 'Dedicated' },
+      { targetHours: 2500, title: 'Elevated' },
+      { targetHours: 5000, title: 'Mastery' },
+      { targetHours: 10000, title: '10K Legend' },
+    ],
     kpi1Title: 'Total Time (Filtered)',
     kpi1Sub: (mins, active, span) => `${mins} min across ${active}/${span} days`,
     kpi2Title: 'Daily Average',
@@ -411,6 +674,7 @@ export const I18N: Record<Language, TranslationDict> = {
     locale: 'de-DE',
     pageTitle: '10.000 Stunden — Fortschritts-Dashboard',
     appTitle: '10.000 Stunden Fortschritts-Tracker',
+    appSubtitle: 'Jeden Tag ein kleiner Schritt zum langfristigen Ziel.',
     updatedAt: (dt, n) =>
       dt ? `Aktualisiert ${dt} · ${n} Projekt${n !== 1 ? 'e' : ''}` : `${n} Projekte`,
     unitMin: 'Minuten',
@@ -422,6 +686,26 @@ export const I18N: Record<Language, TranslationDict> = {
     importBtn: 'JSON importieren',
     exportBtn: 'JSON exportieren',
     resetBtn: 'Beispieldaten',
+    dataMenuBtn: 'Daten',
+    syncCodeBtn: 'Sync-Code (Kopieren / Einfügen)',
+    viewTabs: {
+      heatmap: 'Heatmap',
+      charts: 'Diagramme',
+      records: 'Protokoll',
+    },
+    syncModalTitle: 'Per Code synchronisieren',
+    syncExportHeading: 'Sync-Code exportieren',
+    syncExportDesc: 'Kopiere diesen kompakten Code, um Daten auf ein Handy oder anderes Gerät zu übertragen.',
+    syncCopyBtn: 'Code kopieren',
+    syncCopiedBtn: 'Kopiert!',
+    syncLengthLabel: (chars) => `${chars} Zeichen`,
+    syncImportHeading: 'Sync-Code importieren',
+    syncImportDesc: 'Füge hier einen Sync-Code von einem anderen Gerät ein, um deine Daten wiederherzustellen.',
+    syncPasteBtn: 'Einfügen',
+    syncPlaceholder: '10KH1:-Code hier einfügen',
+    syncApplyBtn: 'Daten wiederherstellen',
+    syncSuccessToast: 'Daten erfolgreich per Sync-Code aktualisiert!',
+    syncBadCodeToast: 'Ungültiger oder unvollständiger Sync-Code.',
     editProjectsBtn: 'Bearbeiten',
     dropHintPrefix: 'Tipp: Du kannst deine',
     dropHintStrong: 'per Drag & Drop',
@@ -437,6 +721,28 @@ export const I18N: Record<Language, TranslationDict> = {
       month: 'Letzter Monat',
     },
     timerLabel: 'Live-Stoppuhr',
+    timerModes: {
+      countdown: 'Count Down',
+      countup: 'Count Up',
+      pomodoro: (work, brk) => `Pomodoro (${work}+${brk})`,
+    },
+    timerCountdownReady: (mins) => `${mins} Min. Tagesziel herunterzählen`,
+    timerPomodoroReady: (work, brk) =>
+      brk > 0 ? `${work} Min. Fokus + ${brk} Min. Pause` : `${work} Min. Fokus am Stück`,
+    timerPomodoroWorkBadge: (work) => `Fokus ${work}m`,
+    timerPomodoroBreakBadge: (brk) => `Pause ${brk}m`,
+    timerPomodoroBreakHint: (work, brk) =>
+      `${brk}-Min.-Pause läuft · ${work}-Min.-Einheit bereits gespeichert`,
+    timerPomodoroWorkDoneToast: (mins, name, brk) =>
+      `Einheit fertig! +${mins} Min. für "${name}" gespeichert. ${brk} Min. Pause.`,
+    timerPomodoroWorkOnlyDoneToast: (mins, name) =>
+      `Einheit abgeschlossen! +${mins} Min. für "${name}" gespeichert.`,
+    timerPomodoroBreakDoneToast: 'Pause beendet — bereit für die nächste Einheit!',
+    timerPomodoroWorkLabel: 'Fokus',
+    timerPomodoroBreakLabel: 'Pause',
+    timerCountdownDoneToast: (mins, name) =>
+      `Countdown abgeschlossen! +${mins} Min. für "${name}" gespeichert.`,
+    timerStopBreak: 'Pause beenden',
     timerStart: 'Start',
     timerStop: 'Stopp & Speichern',
     timerDiscard: 'Verwerfen',
@@ -474,6 +780,56 @@ export const I18N: Record<Language, TranslationDict> = {
       `Bei ${avg} Min./Tag: noch ~${days} Tage (~${yrs} Jahre, ca. ${dateStr})`,
     forecastDone: 'Gesamtziel erreicht!',
     forecastNoData: 'Nicht genügend Daten für Prognose',
+    bannerOnTrack: 'Auf Kurs',
+    bannerCompleted: 'Erledigt',
+    bannerRemainingLabel: 'Verbleibend',
+    bannerNextMilestoneLabel: 'Nächster Meilenstein',
+    bannerNextMilestoneSub: (targetH, remH) => `${targetH} Std. (noch ${remH} Std.)`,
+    bannerTotalGoalLabel: 'Gesamtziel',
+    bannerStartDateLabel: 'Startdatum',
+    bannerCurrentStreakLabel: 'Aktuelle Serie',
+    bannerDaysUnit: 'Tage',
+    bannerForecastShort: (dateStr) => `Voraussichtlich erreicht am ${dateStr}`,
+    todayGoalHeading: 'TAGESZIEL HEUTE',
+    todayGoalRemaining: (remStr, goalStr) => `Noch ${remStr} bis ${goalStr}`,
+    todayGoalMet: (goalStr) => `Heutiges Ziel (${goalStr}) erreicht!`,
+    todayLogged: (loggedStr) => `Heute erfasst: ${loggedStr}`,
+    todayGoalNote: 'Ziel pro aktivem Trainingstag',
+    weeklySignalHeading: 'Wochensignal',
+    weeklyBetter: 'Du hältst ein besseres Tempo als letzte Woche',
+    weeklySteady: 'Dein Übungstempo bleibt stabil',
+    weeklySlower: 'Diese Woche etwas ruhiger als letzte Woche',
+    weeklyLast7: 'Letzte 7 Tage',
+    weeklyPrev7: 'Vorwoche',
+    weeklyChange: 'Veränderung',
+    todayTipHeading: 'HEUTIGER TIPP',
+    todayTipTwoTitle: 'In 2 kleine Einheiten teilen',
+    todayTipTwoBody: (m1, m2) =>
+      `Eine Einheit à ${m1} Min. und eine à ${m2} Min. reichen für das Tagesziel.`,
+    todayTipOneTitle: 'Nur noch 1 kurze Einheit',
+    todayTipOneBody: (rem) => `Noch ${rem} Minuten bis zum heutigen Tagesziel.`,
+    todayTipDoneTitle: 'Stark! Tagesziel erreicht',
+    todayTipDoneBody: 'Du hast dein Ziel heute geschafft — gönn dir Ruhe oder eine lockere Extra-Runde.',
+    milestonesTitle: 'Motivierende Meilensteine',
+    milestonesNext: (title, hours, remHours) =>
+      `Nächster: ${title} (${hours} Std.) · noch ${remHours} Std.`,
+    milestonesAllDone: 'Alle Meilensteine erreicht!',
+    milestoneAddBtn: 'Meilenstein',
+    milestoneNamePlaceholder: 'Name (z. B. B2-Zertifikat, Erste 100 Std...)',
+    milestoneHoursPlaceholder: 'Stunden (z. B. 300)',
+    milestoneSaveBtn: 'Speichern',
+    milestoneAddedToast: (title) => `Meilenstein "${title}" hinzugefügt!`,
+    milestoneDeletedToast: (title) => `Meilenstein "${title}" entfernt.`,
+    defaultMilestones: [
+      { targetHours: 50, title: 'Funke' },
+      { targetHours: 100, title: 'Erwachen' },
+      { targetHours: 300, title: 'Schwung' },
+      { targetHours: 500, title: 'Geerdet' },
+      { targetHours: 1000, title: 'Hingabe' },
+      { targetHours: 2500, title: 'Aufstieg' },
+      { targetHours: 5000, title: 'Meisterschaft' },
+      { targetHours: 10000, title: '10K-Legende' },
+    ],
     kpi1Title: 'Gesamtzeit (Filter)',
     kpi1Sub: (mins, active, span) => `${mins} Min. an ${active}/${span} Tagen`,
     kpi2Title: 'Tagesdurchschnitt',

@@ -1,11 +1,12 @@
+import { Flame } from 'lucide-react';
 import type { TranslationDict } from '../i18n/translations';
 import type { Project, TimelineDay } from '../types/dashboard';
 import { computeStreaks } from '../utils/analytics';
+import { resolveProjectMilestones } from './MilestonesSection';
 
 interface MasterProgressBannerProps {
   project: Project | null;
   fullTimeline: TimelineDay[];
-  dailyGoal: number;
   targetTotalMinutes: number;
   dict: TranslationDict;
 }
@@ -13,7 +14,6 @@ interface MasterProgressBannerProps {
 export function MasterProgressBanner({
   project,
   fullTimeline,
-  dailyGoal,
   targetTotalMinutes,
   dict,
 }: MasterProgressBannerProps) {
@@ -34,11 +34,15 @@ export function MasterProgressBanner({
   const pct = targetTotalMinutes > 0 ? Math.min(100, (totalMins / targetTotalMinutes) * 100) : 0;
   const streaks = computeStreaks(fullTimeline);
 
-  const createdStr = project.createdAt
-    ? new Date(project.createdAt).toLocaleDateString(dict.locale)
-    : '--';
-  const activeCount = fullTimeline.filter((d) => d.minutes > 0).length;
+  const startDateStr =
+    fullTimeline.length > 0
+      ? fullTimeline[0].date.toLocaleDateString(dict.locale)
+      : project.createdAt
+        ? new Date(project.createdAt).toLocaleDateString(dict.locale)
+        : '--';
   const remHours = Math.max(0, targetHours - totalHours);
+  const milestones = resolveProjectMilestones(project, dict);
+  const nextMilestone = milestones.find((m) => totalHours < m.targetHours) ?? null;
 
   const recentSlice = fullTimeline.slice(-30);
   const recentAvgMins = recentSlice.length
@@ -50,64 +54,117 @@ export function MasterProgressBanner({
     forecastLine = dict.forecastDone;
   } else if (recentAvgMins > 0 && fullTimeline.length > 0) {
     const daysNeeded = Math.ceil((targetTotalMinutes - totalMins) / recentAvgMins);
-    const yearsNeeded = (daysNeeded / 365).toFixed(1);
     const lastDate = fullTimeline[fullTimeline.length - 1].date;
     const estDate = new Date(lastDate);
     estDate.setDate(estDate.getDate() + daysNeeded);
-    forecastLine = dict.forecastText(
-      Math.round(recentAvgMins),
-      daysNeeded.toLocaleString(dict.locale),
-      yearsNeeded,
-      estDate.toLocaleDateString(dict.locale)
-    );
+    forecastLine = dict.bannerForecastShort(estDate.toLocaleDateString(dict.locale));
   }
 
+  // SVG progress ring geometry
+  const radius = 40;
+  const circumference = 2 * Math.PI * radius;
+  const visualPct = totalMins > 0 ? Math.max(pct, 1.5) : 0;
+  const dashOffset = circumference - (visualPct / 100) * circumference;
+
   return (
-    <section className="bg-slate-900 rounded-xl p-6 text-white border border-slate-800">
+    <section className="bg-slate-900 rounded-xl p-5 sm:p-6 text-white border border-slate-800">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="text-2xl font-bold tracking-tight text-white truncate max-w-md">
-              {project.name}
-            </h2>
-            <span className="text-xs font-medium text-emerald-300 tracking-wide">
-              {dict.dailyGoalBadge(dailyGoal, (dailyGoal / 60).toFixed(1))}
-            </span>
+        {/* Left: Progress Ring + Status */}
+        <div className="flex items-center gap-5 min-w-0">
+          <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
+            <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96" aria-hidden="true">
+              <circle
+                cx="48"
+                cy="48"
+                r={radius}
+                fill="none"
+                stroke="rgba(255,255,255,0.12)"
+                strokeWidth="7"
+              />
+              <circle
+                cx="48"
+                cy="48"
+                r={radius}
+                fill="none"
+                stroke="#10b981"
+                strokeWidth="7"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={dashOffset}
+                className="transition-all duration-500"
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+              <span className="font-mono text-base font-bold text-white tabular-nums leading-tight">
+                {pct.toFixed(1)}%
+              </span>
+              <span className="text-[10px] text-slate-300 leading-tight mt-0.5 truncate max-w-[68px]">
+                {dict.bannerCompleted}
+              </span>
+            </div>
           </div>
-          <p className="text-slate-300 text-sm tracking-wide">
-            {dict.projectMeta(createdStr, activeCount, streaks.current)}
-          </p>
+
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white">
+                {remHours === 0 ? dict.forecastDone : dict.bannerOnTrack}
+              </h2>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                {project.name}
+              </span>
+            </div>
+            <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">{forecastLine}</p>
+          </div>
         </div>
 
-        <div className="flex-1 max-w-2xl space-y-2.5">
-          <div className="flex justify-between items-baseline text-sm gap-3">
-            <span className="text-slate-300 font-medium">
-              {dict.masterProgressLabel(targetHours.toLocaleString(dict.locale))}
-            </span>
-            <span className="font-mono font-bold text-lg whitespace-nowrap tabular-nums text-white">
-              {totalHours.toFixed(1)}{' '}
-              <span className="font-sans text-sm font-medium text-slate-300">
-                {dict.unitHourWord}
-              </span>{' '}
-              <span className="text-emerald-300 text-sm font-medium">({pct.toFixed(2)}%)</span>
-            </span>
-          </div>
-
-          <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+        {/* Right: 2x2 Key Milestones */}
+        <div className="grid grid-cols-2 gap-x-8 gap-y-3 shrink-0 border-t border-slate-800 pt-4 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-8">
+          <div>
+            <div className="text-[11px] text-slate-400">{dict.bannerNextMilestoneLabel}</div>
             <div
-              className="h-full bg-emerald-500 rounded-full transition-all duration-300"
-              style={{ width: `${Math.max(pct, totalMins > 0 ? 0.6 : 0)}%` }}
-            />
+              className="text-sm sm:text-base font-bold text-emerald-300 mt-0.5 truncate max-w-[200px]"
+              title={nextMilestone ? nextMilestone.title : dict.forecastDone}
+            >
+              {nextMilestone ? nextMilestone.title : dict.forecastDone}
+            </div>
+            {nextMilestone && (
+              <div className="text-[11px] font-mono text-slate-300 tabular-nums">
+                {dict.bannerNextMilestoneSub(
+                  nextMilestone.targetHours.toLocaleString(dict.locale),
+                  Math.max(0, nextMilestone.targetHours - totalHours).toLocaleString(dict.locale, {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })
+                )}
+              </div>
+            )}
           </div>
 
-          <div className="flex flex-wrap justify-between text-xs text-slate-300 pt-0.5 gap-2 tabular-nums">
-            <span>
-              {dict.remainingText(
-                remHours.toLocaleString(dict.locale, { maximumFractionDigits: 1 }),
-                Math.round(remHours * 60).toLocaleString(dict.locale)
-              )}
-            </span>
-            <span className="text-slate-200">{forecastLine}</span>
+          <div>
+            <div className="text-[11px] text-slate-400">{dict.bannerTotalGoalLabel}</div>
+            <div className="font-mono text-base sm:text-lg font-bold text-white tabular-nums mt-0.5">
+              {targetHours.toLocaleString(dict.locale)}{' '}
+              <span className="font-sans text-xs font-medium text-slate-300">
+                {dict.unitHourWord}
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[11px] text-slate-400">{dict.bannerStartDateLabel}</div>
+            <div className="font-mono text-sm font-semibold text-slate-200 tabular-nums mt-0.5">
+              {startDateStr}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[11px] text-slate-400">{dict.bannerCurrentStreakLabel}</div>
+            <div className="inline-flex items-center gap-1 font-mono text-sm font-semibold text-amber-300 tabular-nums mt-0.5">
+              <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+              <span>
+                {streaks.current} {dict.bannerDaysUnit}
+              </span>
+            </div>
           </div>
         </div>
       </div>
