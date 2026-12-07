@@ -96,14 +96,14 @@ export function LiveTimerBar({
   ];
 
   return (
-    <section className="bg-white px-5 py-4 rounded-xl border border-slate-200 space-y-3.5">
+    <section className="bg-white px-4 py-4 sm:px-5 rounded-xl border border-slate-200 space-y-3.5">
       {/* Top Row: Mode Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold min-w-0">
           <span>{dict.timerLabel}</span>
           <span aria-hidden="true">·</span>
           <span
-            className={`truncate max-w-[200px] ${
+            className={`truncate max-w-[160px] sm:max-w-[200px] ${
               isBreak ? 'text-amber-700' : isRunning ? 'text-red-700' : 'text-slate-700'
             }`}
           >
@@ -125,7 +125,7 @@ export function LiveTimerBar({
         </div>
 
         <div
-          className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-xs font-semibold"
+          className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[11px] sm:text-xs font-semibold"
           role="group"
           aria-label={dict.timerLabel}
         >
@@ -137,7 +137,7 @@ export function LiveTimerBar({
                 type="button"
                 disabled={isRunning && !active}
                 onClick={() => onSelectMode(id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 rounded-md transition-colors min-w-0 ${
                   active
                     ? 'bg-slate-900 text-white shadow-xs'
                     : isRunning
@@ -145,8 +145,8 @@ export function LiveTimerBar({
                       : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{label}</span>
+                <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 hidden xs:inline-block sm:inline-block" />
+                <span className="truncate">{label}</span>
               </button>
             );
           })}
@@ -215,8 +215,8 @@ export function LiveTimerBar({
       )}
 
       {/* Main Row: Clock + Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 sm:gap-4">
+        <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
               isBreak
@@ -246,16 +246,16 @@ export function LiveTimerBar({
             >
               {clockStr}
             </span>
-            <span className="text-xs text-slate-500">{hintText}</span>
+            <span className="text-xs text-slate-500 leading-snug">{hintText}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={onToggle}
             disabled={!runningProject}
-            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
               !runningProject
                 ? 'bg-slate-300 cursor-not-allowed'
                 : isBreak

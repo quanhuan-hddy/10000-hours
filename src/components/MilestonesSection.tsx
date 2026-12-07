@@ -110,7 +110,7 @@ export function MilestonesSection({
             onChange={(e) => setNewTitle(e.target.value)}
             placeholder={dict.milestoneNamePlaceholder}
             required
-            className="flex-1 min-w-[180px] text-xs border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className="w-full sm:flex-1 sm:min-w-[180px] text-xs border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
           />
           <input
             type="number"
@@ -120,7 +120,7 @@ export function MilestonesSection({
             onChange={(e) => setNewHours(e.target.value)}
             placeholder={dict.milestoneHoursPlaceholder}
             required
-            className="w-32 text-xs border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className="flex-1 sm:flex-initial sm:w-32 text-xs border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"
           />
           <div className="flex items-center gap-1.5">
             <button

@@ -68,11 +68,11 @@ export function MasterProgressBanner({
 
   return (
     <section className="bg-slate-900 rounded-xl p-5 sm:p-6 text-white border border-slate-800">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-6">
         {/* Left: Progress Ring + Status */}
-        <div className="flex items-center gap-5 min-w-0">
-          <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
-            <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96" aria-hidden="true">
+        <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
+            <svg className="w-full h-full -rotate-90" viewBox="0 0 96 96" aria-hidden="true">
               <circle
                 cx="48"
                 cy="48"
@@ -118,7 +118,7 @@ export function MasterProgressBanner({
         </div>
 
         {/* Right: 2x2 Key Milestones */}
-        <div className="grid grid-cols-2 gap-x-8 gap-y-3 shrink-0 border-t border-slate-800 pt-4 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-8">
+        <div className="grid grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-3 shrink-0 border-t border-slate-800 pt-4 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-8">
           <div>
             <div className="text-[11px] text-slate-400">{dict.bannerNextMilestoneLabel}</div>
             <div
