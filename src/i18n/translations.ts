@@ -196,6 +196,7 @@ export interface TranslationDict {
   toastBadFormat: string;
   toastParseErr: (msg: string) => string;
   toastReset: string;
+  confirmResetAll: string;
   footer: string;
 }
 
@@ -214,7 +215,7 @@ export const I18N: Record<Language, TranslationDict> = {
     unitHourWord: 'giờ',
     importBtn: 'Import JSON',
     exportBtn: 'Export JSON',
-    resetBtn: 'Dữ liệu mẫu',
+    resetBtn: 'Reset Data',
     dataMenuBtn: 'Dữ liệu',
     syncCodeBtn: 'Mã đồng bộ (Copy / Paste)',
     viewTabs: {
@@ -430,7 +431,9 @@ export const I18N: Record<Language, TranslationDict> = {
     toastImportOk: (name) => `Đã cập nhật thành công từ file "${name}"!`,
     toastBadFormat: 'File JSON không đúng định dạng backup 10000hours!',
     toastParseErr: (msg) => `Lỗi đọc file JSON: ${msg}`,
-    toastReset: 'Đã khôi phục dữ liệu mẫu ban đầu.',
+    toastReset: 'Đã xóa toàn bộ dữ liệu. Sẵn sàng bắt đầu mới!',
+    confirmResetAll:
+      'Xóa toàn bộ dữ liệu hiện tại để bắt đầu lại từ đầu? Hãy sao lưu (Export JSON hoặc Copy mã đồng bộ) trước nếu cần.',
     footer: '10,000 Hours Interactive Dashboard · Lưu trữ cục bộ trên trình duyệt của bạn',
   },
 
@@ -449,7 +452,7 @@ export const I18N: Record<Language, TranslationDict> = {
     unitHourWord: 'hrs',
     importBtn: 'Import JSON',
     exportBtn: 'Export JSON',
-    resetBtn: 'Sample Data',
+    resetBtn: 'Reset Data',
     dataMenuBtn: 'Data',
     syncCodeBtn: 'Sync Code (Copy / Paste)',
     viewTabs: {
@@ -666,7 +669,9 @@ export const I18N: Record<Language, TranslationDict> = {
     toastImportOk: (name) => `Successfully updated from "${name}"!`,
     toastBadFormat: 'Invalid JSON: not a 10000hours backup file!',
     toastParseErr: (msg) => `Error parsing JSON: ${msg}`,
-    toastReset: 'Restored initial sample data.',
+    toastReset: 'All data cleared. Ready for a fresh start!',
+    confirmResetAll:
+      'Delete all current projects and records to start fresh? Back up via Export JSON or Sync Code first if needed.',
     footer: '10,000 Hours Interactive Dashboard · Stored locally in your browser',
   },
 
@@ -685,7 +690,7 @@ export const I18N: Record<Language, TranslationDict> = {
     unitHourWord: 'Std.',
     importBtn: 'JSON importieren',
     exportBtn: 'JSON exportieren',
-    resetBtn: 'Beispieldaten',
+    resetBtn: 'Daten zurücksetzen',
     dataMenuBtn: 'Daten',
     syncCodeBtn: 'Sync-Code (Kopieren / Einfügen)',
     viewTabs: {
@@ -902,7 +907,9 @@ export const I18N: Record<Language, TranslationDict> = {
     toastImportOk: (name) => `Erfolgreich aktualisiert aus "${name}"!`,
     toastBadFormat: 'Ungültige JSON-Datei: Kein 10000hours-Backup!',
     toastParseErr: (msg) => `Fehler beim Lesen der JSON-Datei: ${msg}`,
-    toastReset: 'Beispieldaten wiederhergestellt.',
+    toastReset: 'Alle Daten gelöscht. Bereit für einen Neustart!',
+    confirmResetAll:
+      'Alle aktuellen Projekte und Einträge wirklich löschen? Erstelle vorher bei Bedarf ein JSON-Backup oder einen Sync-Code.',
     footer: '10.000 Stunden Interaktives Dashboard · Lokal in deinem Browser gespeichert',
   },
 };
