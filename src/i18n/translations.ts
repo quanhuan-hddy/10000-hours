@@ -205,7 +205,7 @@ export const I18N: Record<Language, TranslationDict> = {
     locale: 'vi-VN',
     pageTitle: '10,000 Giờ — Bảng theo dõi tiến độ',
     appTitle: 'Theo dõi tiến độ 10,000 Giờ',
-    appSubtitle: 'Mỗi ngày một bước nhỏ, tiến gần hơn đến mục tiêu dài hạn.',
+    appSubtitle: 'Mỗi người đều có 168 giờ mỗi tuần, bạn dùng vào việc gì?',
     updatedAt: (dt, n) => (dt ? `Cập nhật lúc ${dt} · ${n} dự án` : `${n} dự án`),
     unitMin: 'Phút',
     unitHour: 'Giờ',
@@ -441,7 +441,7 @@ export const I18N: Record<Language, TranslationDict> = {
     locale: 'en-US',
     pageTitle: '10,000 Hours — Progress Dashboard',
     appTitle: '10,000 Hours Progress Tracker',
-    appSubtitle: 'Small steps every day toward long-term mastery.',
+    appSubtitle: 'Everyone gets 168 hours a week — how do you spend yours?',
     updatedAt: (dt, n) =>
       dt ? `Updated ${dt} · ${n} project${n !== 1 ? 's' : ''}` : `${n} projects`,
     unitMin: 'Minutes',
@@ -679,7 +679,7 @@ export const I18N: Record<Language, TranslationDict> = {
     locale: 'de-DE',
     pageTitle: '10.000 Stunden — Fortschritts-Dashboard',
     appTitle: '10.000 Stunden Fortschritts-Tracker',
-    appSubtitle: 'Jeden Tag ein kleiner Schritt zum langfristigen Ziel.',
+    appSubtitle: 'Jeder hat 168 Stunden pro Woche – wofür nutzt du deine?',
     updatedAt: (dt, n) =>
       dt ? `Aktualisiert ${dt} · ${n} Projekt${n !== 1 ? 'e' : ''}` : `${n} Projekte`,
     unitMin: 'Minuten',
