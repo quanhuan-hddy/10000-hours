@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "10,000 Hours — Progress Dashboard",
+  "short_name": "10,000 Giờ",
+  "description": "Theo dõi tiến độ 10,000 giờ với bộ đếm giờ trực tiếp, cột mốc, biểu đồ và đồng bộ không cần tài khoản.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

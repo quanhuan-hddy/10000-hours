@@ -97,6 +97,7 @@ export default function App() {
   const [activeViewTab, setActiveViewTab] = useState<'heatmap' | 'charts' | 'records'>('heatmap');
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [timerNotice, setTimerNotice] = useState<ToastMessage | null>(null);
 
   const [timerState, setTimerState] = useState<TimerState>(() => loadTimerState());
   const [selectedTimerMode, setSelectedTimerMode] = useState<TimerMode>(() =>
@@ -108,6 +109,7 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const dataMenuRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const timerNoticeRef = useRef<number | null>(null);
 
   const dict = I18N[lang];
   const sortedProjects = useMemo(() => getSortedProjects(appData.projects || []), [appData.projects]);
@@ -125,6 +127,13 @@ export default function App() {
     return activeProject;
   }, [timerState, appData.projects, activeProject]);
 
+  const runningProjectColorClass = useMemo(() => {
+    if (!runningProject) return undefined;
+    const idx = sortedProjects.findIndex((p) => p.id === runningProject.id);
+    if (idx < 0) return undefined;
+    return PROJECT_ACCENTS[idx % PROJECT_ACCENTS.length].hoursText;
+  }, [runningProject, sortedProjects]);
+
   const elapsedSeconds = useMemo(() => {
     if (!timerState.isRunning || !timerState.startTimeMs) return 0;
     return Math.max(0, Math.floor((nowMs - timerState.startTimeMs) / 1000));
@@ -135,6 +144,14 @@ export default function App() {
     setToast({ id: Date.now(), text, isError });
     toastTimerRef.current = window.setTimeout(() => {
       setToast(null);
+    }, 5000);
+  }, []);
+
+  const showTimerNotice = useCallback((text: string, isError = false) => {
+    if (timerNoticeRef.current) window.clearTimeout(timerNoticeRef.current);
+    setTimerNotice({ id: Date.now(), text, isError });
+    timerNoticeRef.current = window.setTimeout(() => {
+      setTimerNotice(null);
     }, 5000);
   }, []);
 
@@ -248,7 +265,7 @@ export default function App() {
       setTimerState(stopped);
       persistTimerState(stopped);
       if (proj) {
-        showToast(dict.timerCountdownDoneToast(addedMins, proj.name));
+        showTimerNotice(dict.timerCountdownDoneToast(addedMins, proj.name));
       }
     } else if (timerState.mode === 'pomodoro') {
       playTimerChime();
@@ -276,7 +293,9 @@ export default function App() {
           setTimerState(nextBreak);
           persistTimerState(nextBreak);
           if (proj) {
-            showToast(dict.timerPomodoroWorkDoneToast(workMins, proj.name, Math.round(breakSecs / 60)));
+            showTimerNotice(
+              dict.timerPomodoroWorkDoneToast(workMins, proj.name, Math.round(breakSecs / 60))
+            );
           }
         } else {
           const stopped: TimerState = {
@@ -289,7 +308,7 @@ export default function App() {
           setTimerState(stopped);
           persistTimerState(stopped);
           if (proj) {
-            showToast(dict.timerPomodoroWorkOnlyDoneToast(workMins, proj.name));
+            showTimerNotice(dict.timerPomodoroWorkOnlyDoneToast(workMins, proj.name));
           }
         }
       } else {
@@ -302,15 +321,16 @@ export default function App() {
         };
         setTimerState(stopped);
         persistTimerState(stopped);
-        showToast(dict.timerPomodoroBreakDoneToast);
+        showTimerNotice(dict.timerPomodoroBreakDoneToast);
       }
     }
   }, [
     timerState,
     elapsedSeconds,
+    pomodoroConfig.breakMinutes,
     playTimerChime,
     recordMinutesToProject,
-    showToast,
+    showTimerNotice,
     dict,
   ]);
 
@@ -357,15 +377,17 @@ export default function App() {
       setTimerState(reset);
       persistTimerState(reset);
       if (!silent) {
-        showToast(dict.timerDiscardedToast);
+        showTimerNotice(dict.timerDiscardedToast, true);
       }
     },
-    [dict.timerDiscardedToast, selectedTimerMode, showToast]
+    [dict.timerDiscardedToast, selectedTimerMode, showTimerNotice]
   );
 
   const handleToggleTimer = (countdownTargetMins: number) => {
     if (!timerState.isRunning) {
       if (!activeProject) return;
+      if (timerNoticeRef.current) window.clearTimeout(timerNoticeRef.current);
+      setTimerNotice(null);
       const targetSeconds =
         selectedTimerMode === 'countdown'
           ? Math.max(1, countdownTargetMins) * 60
@@ -404,15 +426,17 @@ export default function App() {
       persistTimerState(stopped);
 
       if (wasBreak) {
-        showToast(dict.timerPomodoroBreakDoneToast);
+        showTimerNotice(dict.timerPomodoroBreakDoneToast);
       } else if (targetProjId && addedMins > 0) {
         const proj = recordMinutesToProject(targetProjId, addedMins);
         if (proj) {
           const todayStr = formatDateStr(new Date());
-          showToast(dict.timerSavedToast(addedMins, proj.name, formatDisplayDate(todayStr, lang)));
+          showTimerNotice(
+            dict.timerSavedToast(addedMins, proj.name, formatDisplayDate(todayStr, lang))
+          );
         }
       } else {
-        showToast(dict.timerTooShortToast, true);
+        showTimerNotice(dict.timerTooShortToast, true);
       }
     }
   };
@@ -715,11 +739,15 @@ export default function App() {
   const todayStr = formatDateStr(new Date());
   const todayMins = activeProject ? Number(activeProject.dailyRecords?.[todayStr]) || 0 : 0;
   const todayRemainingMins = Math.max(0, dailyGoal - todayMins);
-  const todayHoursStr = `${(todayMins / 60).toLocaleString(dict.locale, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })} ${dict.unitHourWord}`;
+  const todayDoneHours = Math.floor(todayMins / 60);
+  const todayDoneMins = Math.round(todayMins % 60);
+  const todayPct = dailyGoal > 0 ? Math.min(100, (todayMins / dailyGoal) * 100) : 0;
   const dailyGoalStr = formatMinutesReadable(dailyGoal, dict);
+  const todayRingRadius = 30;
+  const todayRingCircumference = 2 * Math.PI * todayRingRadius;
+  const todayVisualPct = todayMins > 0 ? Math.max(todayPct, 2) : 0;
+  const todayRingOffset =
+    todayRingCircumference - (todayVisualPct / 100) * todayRingCircumference;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 overflow-x-hidden">
@@ -948,30 +976,65 @@ export default function App() {
           </div>
 
           {activeProject && (
-            <div className="pt-3.5 border-t border-slate-100 flex flex-wrap items-end justify-between gap-3">
-              <div className="space-y-1">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  {dict.todayGoalHeading}
+            <div className="pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center">
+                  <svg className="w-full h-full -rotate-90" viewBox="0 0 72 72" aria-hidden="true">
+                    <circle
+                      cx="36"
+                      cy="36"
+                      r={todayRingRadius}
+                      fill="none"
+                      stroke="#e2e8f0"
+                      strokeWidth="6"
+                    />
+                    <circle
+                      cx="36"
+                      cy="36"
+                      r={todayRingRadius}
+                      fill="none"
+                      stroke="#10b981"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      strokeDasharray={todayRingCircumference}
+                      strokeDashoffset={todayRingOffset}
+                      className="transition-all duration-500"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-1">
+                    <span className="font-mono text-xs sm:text-sm font-bold text-slate-900 tabular-nums leading-tight">
+                      {Math.round(todayPct)}%
+                    </span>
+                    <span className="text-[9px] text-slate-500 leading-tight truncate max-w-[52px]">
+                      {dict.bannerCompleted}
+                    </span>
+                  </div>
                 </div>
-                <div className="text-base sm:text-lg font-bold text-slate-900">
-                  {todayRemainingMins > 0
-                    ? dict.todayGoalRemaining(
-                        formatMinutesReadable(todayRemainingMins, dict),
-                        dailyGoalStr
-                      )
-                    : dict.todayGoalMet(dailyGoalStr)}
-                </div>
-                <div className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                  <CheckCircle2
-                    className={`w-3.5 h-3.5 ${
-                      todayRemainingMins === 0 ? 'text-emerald-600' : 'text-slate-400'
-                    }`}
-                  />
-                  <span>{dict.todayLogged(todayHoursStr)}</span>
+
+                <div className="space-y-0.5 min-w-0">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    {dict.todayGoalHeading}
+                  </div>
+                  <div className="text-base sm:text-lg font-bold text-slate-900">
+                    {todayRemainingMins > 0
+                      ? dict.todayGoalRemaining(
+                          formatMinutesReadable(todayRemainingMins, dict),
+                          dailyGoalStr
+                        )
+                      : dict.todayGoalMet(dailyGoalStr)}
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                    <CheckCircle2
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        todayRemainingMins === 0 ? 'text-emerald-600' : 'text-slate-400'
+                      }`}
+                    />
+                    <span>{dict.todayLogged(todayDoneHours, todayDoneMins)}</span>
+                  </div>
                 </div>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+              <div className="inline-flex items-center gap-1.5 text-xs text-slate-400 sm:self-end shrink-0">
                 <Info className="w-3.5 h-3.5 shrink-0" />
                 <span>{dict.todayGoalNote}</span>
               </div>
@@ -987,6 +1050,8 @@ export default function App() {
           elapsedSeconds={elapsedSeconds}
           countdownTargetMinutes={todayRemainingMins > 0 ? todayRemainingMins : dailyGoal}
           runningProject={runningProject}
+          runningProjectColorClass={runningProjectColorClass}
+          timerNotice={timerNotice}
           dict={dict}
           onSelectMode={setSelectedTimerMode}
           onChangePomodoroConfig={handlePomodoroConfigChange}

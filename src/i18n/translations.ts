@@ -108,7 +108,7 @@ export interface TranslationDict {
   todayGoalHeading: string;
   todayGoalRemaining: (remStr: string, goalStr: string) => string;
   todayGoalMet: (goalStr: string) => string;
-  todayLogged: (loggedStr: string) => string;
+  todayLogged: (hours: number, mins: number) => string;
   todayGoalNote: string;
   weeklySignalHeading: string;
   weeklyBetter: string;
@@ -321,9 +321,9 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerDaysUnit: 'ngày',
     bannerForecastShort: (dateStr) => `Dự kiến hoàn thành vào ${dateStr}`,
     todayGoalHeading: 'MỤC TIÊU HÔM NAY',
-    todayGoalRemaining: (remStr, goalStr) => `Còn ${remStr} để đạt ${goalStr}`,
+    todayGoalRemaining: (remStr) => `${remStr}.`,
     todayGoalMet: (goalStr) => `Đã hoàn thành mục tiêu ${goalStr} hôm nay!`,
-    todayLogged: (loggedStr) => `Đã ghi nhận hôm nay: ${loggedStr}`,
+    todayLogged: (hours, mins) => `Đã hoàn tất: ${hours} giờ ${mins} phút.`,
     todayGoalNote: 'Mục tiêu tính theo ngày có luyện tập',
     weeklySignalHeading: 'Tín hiệu tuần này',
     weeklyBetter: 'Bạn đang giữ nhịp tốt hơn tuần trước',
@@ -558,9 +558,9 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerDaysUnit: 'days',
     bannerForecastShort: (dateStr) => `Estimated completion on ${dateStr}`,
     todayGoalHeading: "TODAY'S GOAL",
-    todayGoalRemaining: (remStr, goalStr) => `${remStr} left to reach ${goalStr}`,
+    todayGoalRemaining: (remStr) => `${remStr} left.`,
     todayGoalMet: (goalStr) => `Today's ${goalStr} goal completed!`,
-    todayLogged: (loggedStr) => `Logged today: ${loggedStr}`,
+    todayLogged: (hours, mins) => `Completed: ${hours} hrs ${mins} min.`,
     todayGoalNote: 'Goal tracked per active practice day',
     weeklySignalHeading: "This week's signal",
     weeklyBetter: "You're keeping a stronger pace than last week",
@@ -796,9 +796,9 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerDaysUnit: 'Tage',
     bannerForecastShort: (dateStr) => `Voraussichtlich erreicht am ${dateStr}`,
     todayGoalHeading: 'TAGESZIEL HEUTE',
-    todayGoalRemaining: (remStr, goalStr) => `Noch ${remStr} bis ${goalStr}`,
+    todayGoalRemaining: (remStr) => `Noch ${remStr}.`,
     todayGoalMet: (goalStr) => `Heutiges Ziel (${goalStr}) erreicht!`,
-    todayLogged: (loggedStr) => `Heute erfasst: ${loggedStr}`,
+    todayLogged: (hours, mins) => `Abgeschlossen: ${hours} Std. ${mins} Min.`,
     todayGoalNote: 'Ziel pro aktivem Trainingstag',
     weeklySignalHeading: 'Wochensignal',
     weeklyBetter: 'Du hältst ein besseres Tempo als letzte Woche',

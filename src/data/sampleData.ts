@@ -222,7 +222,7 @@ export function loadPomodoroConfig(): PomodoroConfig {
   } catch {
     // ignore storage errors
   }
-  return { workMinutes: 25, breakMinutes: 2 };
+  return { workMinutes: 75, breakMinutes: 0 };
 }
 
 export function persistPomodoroConfig(config: PomodoroConfig): void {

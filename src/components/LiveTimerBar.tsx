@@ -1,6 +1,6 @@
-import { Clock, Coffee, Hourglass, Play, Square, Timer, X } from 'lucide-react';
+import { CheckCircle2, Clock, Coffee, Hourglass, Play, Square, Timer, X } from 'lucide-react';
 import type { TranslationDict } from '../i18n/translations';
-import type { PomodoroConfig, Project, TimerMode, TimerState } from '../types/dashboard';
+import type { PomodoroConfig, Project, TimerMode, TimerState, ToastMessage } from '../types/dashboard';
 import { formatClock, getPendingMinutes } from '../utils/analytics';
 
 const POMODORO_PRESETS: PomodoroConfig[] = [
@@ -17,6 +17,8 @@ interface LiveTimerBarProps {
   elapsedSeconds: number;
   countdownTargetMinutes: number;
   runningProject: Project | null;
+  runningProjectColorClass?: string;
+  timerNotice: ToastMessage | null;
   dict: TranslationDict;
   onSelectMode: (mode: TimerMode) => void;
   onChangePomodoroConfig: (config: PomodoroConfig) => void;
@@ -31,6 +33,8 @@ export function LiveTimerBar({
   elapsedSeconds,
   countdownTargetMinutes,
   runningProject,
+  runningProjectColorClass,
+  timerNotice,
   dict,
   onSelectMode,
   onChangePomodoroConfig,
@@ -103,8 +107,10 @@ export function LiveTimerBar({
           <span>{dict.timerLabel}</span>
           <span aria-hidden="true">·</span>
           <span
-            className={`truncate max-w-[160px] sm:max-w-[200px] ${
-              isBreak ? 'text-amber-700' : isRunning ? 'text-red-700' : 'text-slate-700'
+            className={`truncate max-w-[160px] sm:max-w-[200px] font-bold ${
+              isBreak
+                ? 'text-amber-700'
+                : runningProjectColorClass || (isRunning ? 'text-red-700' : 'text-slate-700')
             }`}
           >
             {runningProject ? runningProject.name : '--'}
@@ -250,41 +256,61 @@ export function LiveTimerBar({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
-          <button
-            type="button"
-            onClick={onToggle}
-            disabled={!runningProject}
-            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-              !runningProject
-                ? 'bg-slate-300 cursor-not-allowed'
-                : isBreak
-                  ? 'bg-amber-600 hover:bg-amber-700 focus-visible:ring-amber-600'
-                  : isRunning
-                    ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-600'
-                    : 'bg-emerald-600 hover:bg-emerald-700 focus-visible:ring-emerald-600'
-            }`}
-          >
-            {isRunning ? (
-              <Square className="w-3.5 h-3.5 fill-current" />
-            ) : (
-              <Play className="w-3.5 h-3.5 fill-current" />
-            )}
-            <span>
-              {isBreak ? dict.timerStopBreak : isRunning ? dict.timerStop : dict.timerStart}
-            </span>
-          </button>
+        <div className="flex flex-col sm:items-end gap-2 w-full sm:w-auto shrink-0">
+          {timerNotice && (
+            <div
+              role="status"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                timerNotice.isError
+                  ? 'bg-amber-50 border-amber-200 text-amber-800'
+                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              }`}
+            >
+              <CheckCircle2
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  timerNotice.isError ? 'text-amber-600' : 'text-emerald-600'
+                }`}
+              />
+              <span>{timerNotice.text}</span>
+            </div>
+          )}
 
-          {isRunning && !isBreak && (
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <button
               type="button"
-              onClick={onDiscard}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+              onClick={onToggle}
+              disabled={!runningProject}
+              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                !runningProject
+                  ? 'bg-slate-300 cursor-not-allowed'
+                  : isBreak
+                    ? 'bg-amber-600 hover:bg-amber-700 focus-visible:ring-amber-600'
+                    : isRunning
+                      ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-600'
+                      : 'bg-emerald-600 hover:bg-emerald-700 focus-visible:ring-emerald-600'
+              }`}
             >
-              <X className="w-3.5 h-3.5" />
-              <span>{dict.timerDiscard}</span>
+              {isRunning ? (
+                <Square className="w-3.5 h-3.5 fill-current" />
+              ) : (
+                <Play className="w-3.5 h-3.5 fill-current" />
+              )}
+              <span>
+                {isBreak ? dict.timerStopBreak : isRunning ? dict.timerStop : dict.timerStart}
+              </span>
             </button>
-          )}
+
+            {isRunning && !isBreak && (
+              <button
+                type="button"
+                onClick={onDiscard}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>{dict.timerDiscard}</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
