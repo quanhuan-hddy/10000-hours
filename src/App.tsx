@@ -1141,34 +1141,29 @@ export default function App() {
 
             <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200">
               <div className="text-[11px] sm:text-xs font-semibold text-slate-500">
-                {dict.kpi3Title}
+                {dict.kpiStreakTitle}
               </div>
               <div className="mt-1.5 sm:mt-2 font-mono text-lg sm:text-2xl font-bold text-slate-900 tabular-nums">
-                {activeProject
-                  ? dict.kpi3Val(kpiStats.metDays, kpiStats.spanDays, kpiStats.metRate.toFixed(0))
-                  : '--'}
+                {activeProject ? dict.kpiStreakVal(kpiStats.streaks.current) : '--'}
               </div>
               <div className="mt-1 text-[11px] sm:text-xs text-slate-500 tabular-nums">
-                {activeProject ? dict.kpi3Sub(kpiStats.nearDays) : '--'}
+                {activeProject ? dict.kpiStreakSub(kpiStats.streaks.longest) : '--'}
               </div>
             </div>
 
             <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200">
               <div className="text-[11px] sm:text-xs font-semibold text-slate-500">
-                {dict.kpi4Title}
+                {dict.kpiRecordTitle}
               </div>
               <div className="mt-1.5 sm:mt-2 font-mono text-lg sm:text-2xl font-bold text-slate-900 tabular-nums">
-                {activeProject
-                  ? dict.kpi4Val(kpiStats.streaks.current, kpiStats.streaks.longest)
+                {activeProject && kpiStats.bestDay
+                  ? formatMinutesReadable(kpiStats.bestDay.minutes, dict)
                   : '--'}
               </div>
               <div className="mt-1 text-[11px] sm:text-xs text-slate-500 tabular-nums">
                 {activeProject
                   ? kpiStats.bestDay
-                    ? dict.kpi4Best(
-                        formatMinutesReadable(kpiStats.bestDay.minutes, dict),
-                        formatDisplayDate(kpiStats.bestDay.dateStr, lang)
-                      )
+                    ? dict.kpiRecordSub(formatDisplayDate(kpiStats.bestDay.dateStr, lang))
                     : dict.noData
                   : '--'}
               </div>

@@ -155,6 +155,11 @@ export interface TranslationDict {
   kpi4Title: string;
   kpi4Val: (cur: number, max: number) => string;
   kpi4Best: (dur: string, dt: string) => string;
+  kpiStreakTitle: string;
+  kpiStreakVal: (cur: number) => string;
+  kpiStreakSub: (max: number) => string;
+  kpiRecordTitle: string;
+  kpiRecordSub: (dt: string) => string;
   noData: string;
   trend1Label: string;
   trend1Val: (dur: string, avg: number) => string;
@@ -194,6 +199,7 @@ export interface TranslationDict {
   thDay: string;
   thDuration: string;
   thProgress: string;
+  thProgressWithAvg: (avgHrs: string) => string;
   thStatus: string;
   tableEmpty: string;
   statusBadge: {
@@ -391,6 +397,11 @@ export const I18N: Record<Language, TranslationDict> = {
     kpi4Title: 'Chuỗi & Kỷ lục',
     kpi4Val: (cur, max) => `${cur} ngày (Max: ${max})`,
     kpi4Best: (dur, dt) => `Kỷ lục: ${dur} (${dt})`,
+    kpiStreakTitle: 'Chuỗi luyện tập',
+    kpiStreakVal: (cur) => `${cur} ngày`,
+    kpiStreakSub: (max) => `Dài nhất: ${max} ngày`,
+    kpiRecordTitle: 'Kỷ lục ngày',
+    kpiRecordSub: (dt) => `Đạt vào ${dt}`,
     noData: 'Chưa có dữ liệu',
     trend1Label: '7 ngày gần nhất vs 7 ngày trước',
     trend1Val: (dur, avg) => `${dur} (TB ${avg}p/ngày)`,
@@ -432,21 +443,22 @@ export const I18N: Record<Language, TranslationDict> = {
     searchPlaceholder: 'Tìm ngày (vd: 2026-11)...',
     tableFilters: {
       all: 'Tất cả trạng thái',
-      met: 'Đạt mục tiêu (>=100%)',
-      near: 'Gần đạt (70% - 99%)',
-      low: 'Dưới 70%',
+      met: 'Cao hơn TB (>=100%)',
+      near: 'Gần mức TB (70% - 99%)',
+      low: 'Dưới mức TB (<70%)',
     },
     thDate: 'Ngày',
     thDay: 'Thứ',
     thDuration: 'Thời lượng',
-    thProgress: 'Mức độ hoàn thành mục tiêu ngày',
+    thProgress: 'So với TB /ngày',
+    thProgressWithAvg: (avgHrs) => `So với TB /ngày (${avgHrs} giờ)`,
     thStatus: 'Trạng thái',
     tableEmpty: 'Không có dữ liệu phù hợp bộ lọc.',
     statusBadge: {
       rest: 'Nghỉ',
-      met: 'Đạt mục tiêu',
-      near: 'Gần đạt',
-      low: 'Dưới mục tiêu',
+      met: 'Cao hơn TB',
+      near: 'Gần mức TB',
+      low: 'Dưới mức TB',
     },
     toastImportOk: (name) => `Đã cập nhật thành công từ file "${name}"!`,
     toastBadFormat: 'File JSON không đúng định dạng backup 10000hours!',
@@ -638,6 +650,11 @@ export const I18N: Record<Language, TranslationDict> = {
     kpi4Title: 'Streak & Best Day',
     kpi4Val: (cur, max) => `${cur} days (Max: ${max})`,
     kpi4Best: (dur, dt) => `Record: ${dur} (${dt})`,
+    kpiStreakTitle: 'Practice Streak',
+    kpiStreakVal: (cur) => `${cur} days`,
+    kpiStreakSub: (max) => `Longest: ${max} days`,
+    kpiRecordTitle: 'Best Day Record',
+    kpiRecordSub: (dt) => `Achieved on ${dt}`,
     noData: 'No data yet',
     trend1Label: 'Last 7 days vs previous 7 days',
     trend1Val: (dur, avg) => `${dur} (Avg ${avg}m/day)`,
@@ -680,21 +697,22 @@ export const I18N: Record<Language, TranslationDict> = {
     searchPlaceholder: 'Search date (e.g. 2026-11)...',
     tableFilters: {
       all: 'All statuses',
-      met: 'Goal met (>=100%)',
-      near: 'Close (70% - 99%)',
-      low: 'Below 70%',
+      met: 'Above avg (>=100%)',
+      near: 'Near avg (70% - 99%)',
+      low: 'Below avg (<70%)',
     },
     thDate: 'Date',
     thDay: 'Day',
     thDuration: 'Duration',
-    thProgress: 'Daily Goal Completion',
+    thProgress: 'Vs. Daily Avg',
+    thProgressWithAvg: (avgHrs) => `Vs. Daily Avg (${avgHrs} hrs)`,
     thStatus: 'Status',
     tableEmpty: 'No records match your filters.',
     statusBadge: {
       rest: 'Rest',
-      met: 'Goal Met',
-      near: 'Close',
-      low: 'Below Goal',
+      met: 'Above Avg',
+      near: 'Near Avg',
+      low: 'Below Avg',
     },
     toastImportOk: (name) => `Successfully updated from "${name}"!`,
     toastBadFormat: 'Invalid JSON: not a 10000hours backup file!',
@@ -886,6 +904,11 @@ export const I18N: Record<Language, TranslationDict> = {
     kpi4Title: 'Serie & Rekordtag',
     kpi4Val: (cur, max) => `${cur} Tage (Max: ${max})`,
     kpi4Best: (dur, dt) => `Rekord: ${dur} (${dt})`,
+    kpiStreakTitle: 'Aktuelle Serie',
+    kpiStreakVal: (cur) => `${cur} Tage`,
+    kpiStreakSub: (max) => `Längste: ${max} Tage`,
+    kpiRecordTitle: 'Tagesrekord',
+    kpiRecordSub: (dt) => `Erreicht am ${dt}`,
     noData: 'Keine Daten',
     trend1Label: 'Letzte 7 Tage vs. vorherige 7 Tage',
     trend1Val: (dur, avg) => `${dur} (Ø ${avg} Min./Tag)`,
@@ -928,21 +951,22 @@ export const I18N: Record<Language, TranslationDict> = {
     searchPlaceholder: 'Datum suchen (z. B. 2026-11)...',
     tableFilters: {
       all: 'Alle Status',
-      met: 'Ziel erreicht (>=100%)',
-      near: 'Knapp (70% - 99%)',
-      low: 'Unter 70%',
+      met: 'Über Ø (>=100%)',
+      near: 'Nahe Ø (70% - 99%)',
+      low: 'Unter Ø (<70%)',
     },
     thDate: 'Datum',
     thDay: 'Tag',
     thDuration: 'Dauer',
-    thProgress: 'Tagesziel-Erfüllung',
+    thProgress: 'Vs. Tages-Ø',
+    thProgressWithAvg: (avgHrs) => `Vs. Tages-Ø (${avgHrs} Std.)`,
     thStatus: 'Status',
     tableEmpty: 'Keine passenden Einträge gefunden.',
     statusBadge: {
       rest: 'Ruhetag',
-      met: 'Ziel erreicht',
-      near: 'Knapp dran',
-      low: 'Unter Ziel',
+      met: 'Über Ø',
+      near: 'Nahe Ø',
+      low: 'Unter Ø',
     },
     toastImportOk: (name) => `Erfolgreich aktualisiert aus "${name}"!`,
     toastBadFormat: 'Ungültige JSON-Datei: Kein 10000hours-Backup!',

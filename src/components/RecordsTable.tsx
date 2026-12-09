@@ -15,6 +15,17 @@ export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTablePr
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<TableStatusFilter>('all');
 
+  const avgMinutes = useMemo(() => {
+    if (!filtered.length) return 0;
+    const total = filtered.reduce((s, d) => s + d.minutes, 0);
+    return total / filtered.length;
+  }, [filtered]);
+
+  const avgHoursStr = (avgMinutes / 60).toLocaleString(dict.locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
     return [...filtered].reverse().filter((item) => {
@@ -25,13 +36,13 @@ export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTablePr
       ) {
         return false;
       }
-      const ratio = dailyGoal ? item.minutes / dailyGoal : 0;
+      const ratio = avgMinutes ? item.minutes / avgMinutes : 0;
       if (statusFilter === 'met' && ratio < 1) return false;
       if (statusFilter === 'near' && (ratio < 0.7 || ratio >= 1)) return false;
       if (statusFilter === 'low' && ratio >= 0.7) return false;
       return true;
     });
-  }, [filtered, dailyGoal, search, statusFilter, lang]);
+  }, [filtered, avgMinutes, search, statusFilter, lang]);
 
   return (
     <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -74,7 +85,9 @@ export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTablePr
               <th className="px-5 py-3 font-semibold whitespace-nowrap">{dict.thDate}</th>
               <th className="px-5 py-3 font-semibold whitespace-nowrap">{dict.thDay}</th>
               <th className="px-5 py-3 font-semibold whitespace-nowrap">{dict.thDuration}</th>
-              <th className="px-5 py-3 font-semibold w-1/3 whitespace-nowrap">{dict.thProgress}</th>
+              <th className="px-5 py-3 font-semibold w-1/3 whitespace-nowrap">
+                {avgMinutes > 0 ? dict.thProgressWithAvg(avgHoursStr) : dict.thProgress}
+              </th>
               <th className="px-5 py-3 font-semibold text-right whitespace-nowrap">
                 {dict.thStatus}
               </th>
@@ -89,25 +102,25 @@ export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTablePr
               </tr>
             ) : (
               rows.map((item) => {
-                const pct = dailyGoal ? Math.round((item.minutes / dailyGoal) * 100) : 0;
-                const barPct = Math.min(100, pct);
+                const avgPct = avgMinutes > 0 ? Math.round((item.minutes / avgMinutes) * 100) : 0;
+                const barPct = Math.min(100, avgPct);
 
                 let statusLabel = dict.statusBadge.low;
                 let statusColor = 'text-amber-700';
-                let barColor = 'bg-amber-500';
+                let avgBarColor = 'bg-amber-500';
 
                 if (item.minutes === 0) {
                   statusLabel = dict.statusBadge.rest;
                   statusColor = 'text-slate-400';
-                  barColor = 'bg-slate-300';
-                } else if (pct >= 100) {
+                  avgBarColor = 'bg-slate-300';
+                } else if (avgPct >= 100) {
                   statusLabel = dict.statusBadge.met;
                   statusColor = 'text-emerald-700';
-                  barColor = 'bg-emerald-600';
-                } else if (pct >= 70) {
+                  avgBarColor = 'bg-emerald-600';
+                } else if (avgPct >= 70) {
                   statusLabel = dict.statusBadge.near;
                   statusColor = 'text-blue-700';
-                  barColor = 'bg-blue-600';
+                  avgBarColor = 'bg-blue-600';
                 }
 
                 return (
@@ -129,12 +142,12 @@ export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTablePr
                       <div className="flex items-center gap-2.5">
                         <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                           <div
-                            className={`h-full ${barColor} rounded-full`}
+                            className={`h-full ${avgBarColor} rounded-full`}
                             style={{ width: `${barPct}%` }}
                           />
                         </div>
                         <span className="font-mono text-xs font-semibold text-slate-600 w-10 text-right tabular-nums">
-                          {pct}%
+                          {avgPct}%
                         </span>
                       </div>
                     </td>
