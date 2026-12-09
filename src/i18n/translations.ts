@@ -105,6 +105,16 @@ export interface TranslationDict {
   bannerCurrentStreakLabel: string;
   bannerDaysUnit: string;
   bannerForecastShort: (dateStr: string) => string;
+  shareBtn: string;
+  shareModalTitle: string;
+  shareHeadline: (hours: string, projectName: string) => string;
+  shareSubMetrics: (mins: string, avgHours: string) => string;
+  shareDaysLabel: string;
+  shareStreakLabel: string;
+  shareNextLabel: string;
+  shareDownloadBtn: string;
+  shareNativeBtn: string;
+  shareSavedToast: string;
   todayGoalHeading: string;
   todayGoalRemaining: (remStr: string, goalStr: string) => string;
   todayGoalMet: (goalStr: string) => string;
@@ -320,6 +330,16 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerCurrentStreakLabel: 'Chuỗi hiện tại',
     bannerDaysUnit: 'ngày',
     bannerForecastShort: (dateStr) => `Dự kiến hoàn thành vào ${dateStr}`,
+    shareBtn: 'Chia sẻ',
+    shareModalTitle: 'Chia sẻ kết quả',
+    shareHeadline: (hours, projectName) => `Đã đạt ${hours} giờ "${projectName}"`,
+    shareSubMetrics: (mins, avgHours) => `${mins} phút • TB ${avgHours} giờ / ngày`,
+    shareDaysLabel: 'Ngày luyện tập',
+    shareStreakLabel: 'Chuỗi hiện tại',
+    shareNextLabel: 'Cột mốc tiếp theo',
+    shareDownloadBtn: 'Lưu ảnh (PNG)',
+    shareNativeBtn: 'Chia sẻ ngay',
+    shareSavedToast: 'Đã tạo ảnh kết quả!',
     todayGoalHeading: 'MỤC TIÊU HÔM NAY',
     todayGoalRemaining: (remStr) => `${remStr}.`,
     todayGoalMet: (goalStr) => `Đã hoàn thành mục tiêu ${goalStr} hôm nay!`,
@@ -557,6 +577,16 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerCurrentStreakLabel: 'Current Streak',
     bannerDaysUnit: 'days',
     bannerForecastShort: (dateStr) => `Estimated completion on ${dateStr}`,
+    shareBtn: 'Share',
+    shareModalTitle: 'Share Milestone',
+    shareHeadline: (hours, projectName) => `Reached ${hours} hrs on "${projectName}"`,
+    shareSubMetrics: (mins, avgHours) => `${mins} mins • Avg ${avgHours} hrs / day`,
+    shareDaysLabel: 'Active Days',
+    shareStreakLabel: 'Current Streak',
+    shareNextLabel: 'Next Milestone',
+    shareDownloadBtn: 'Save Image (PNG)',
+    shareNativeBtn: 'Share Now',
+    shareSavedToast: 'Result card saved!',
     todayGoalHeading: "TODAY'S GOAL",
     todayGoalRemaining: (remStr) => `${remStr} left.`,
     todayGoalMet: (goalStr) => `Today's ${goalStr} goal completed!`,
@@ -795,6 +825,16 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerCurrentStreakLabel: 'Aktuelle Serie',
     bannerDaysUnit: 'Tage',
     bannerForecastShort: (dateStr) => `Voraussichtlich erreicht am ${dateStr}`,
+    shareBtn: 'Teilen',
+    shareModalTitle: 'Ergebnis teilen',
+    shareHeadline: (hours, projectName) => `${hours} Std. für „${projectName}" erreicht`,
+    shareSubMetrics: (mins, avgHours) => `${mins} Min. • Ø ${avgHours} Std. / Tag`,
+    shareDaysLabel: 'Aktive Tage',
+    shareStreakLabel: 'Aktuelle Serie',
+    shareNextLabel: 'Nächster Meilenstein',
+    shareDownloadBtn: 'Bild speichern (PNG)',
+    shareNativeBtn: 'Jetzt teilen',
+    shareSavedToast: 'Ergebnisbild erstellt!',
     todayGoalHeading: 'TAGESZIEL HEUTE',
     todayGoalRemaining: (remStr) => `Noch ${remStr}.`,
     todayGoalMet: (goalStr) => `Heutiges Ziel (${goalStr}) erreicht!`,

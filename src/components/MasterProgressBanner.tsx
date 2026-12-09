@@ -1,4 +1,4 @@
-import { Flame } from 'lucide-react';
+import { Flame, Share2 } from 'lucide-react';
 import type { TranslationDict } from '../i18n/translations';
 import type { Project, TimelineDay } from '../types/dashboard';
 import { computeStreaks } from '../utils/analytics';
@@ -9,6 +9,7 @@ interface MasterProgressBannerProps {
   fullTimeline: TimelineDay[];
   targetTotalMinutes: number;
   dict: TranslationDict;
+  onShare: () => void;
 }
 
 export function MasterProgressBanner({
@@ -16,6 +17,7 @@ export function MasterProgressBanner({
   fullTimeline,
   targetTotalMinutes,
   dict,
+  onShare,
 }: MasterProgressBannerProps) {
   if (!project) {
     return (
@@ -112,6 +114,14 @@ export function MasterProgressBanner({
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                 {project.name}
               </span>
+              <button
+                type="button"
+                onClick={onShare}
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+              >
+                <Share2 className="w-3 h-3" />
+                <span>{dict.shareBtn}</span>
+              </button>
             </div>
             <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">{forecastLine}</p>
           </div>

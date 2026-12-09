@@ -20,6 +20,7 @@ import { LiveTimerBar } from './components/LiveTimerBar';
 import { MasterProgressBanner } from './components/MasterProgressBanner';
 import { MilestonesSection, resolveProjectMilestones } from './components/MilestonesSection';
 import { RecordsTable } from './components/RecordsTable';
+import { ShareCardModal } from './components/ShareCardModal';
 import { SyncCodeModal } from './components/SyncCodeModal';
 import {
   loadInitialData,
@@ -93,6 +94,7 @@ export default function App() {
   const [fillMissingDays, setFillMissingDays] = useState(true);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isDataMenuOpen, setIsDataMenuOpen] = useState(false);
   const [activeViewTab, setActiveViewTab] = useState<'heatmap' | 'charts' | 'records'>('heatmap');
   const [isDraggingFile, setIsDraggingFile] = useState(false);
@@ -1065,6 +1067,7 @@ export default function App() {
           fullTimeline={fullTimelineAllDays}
           targetTotalMinutes={targetTotalMinutes}
           dict={dict}
+          onShare={() => setIsShareModalOpen(true)}
         />
 
         {/* Inspiring Milestones */}
@@ -1352,6 +1355,18 @@ export default function App() {
         dict={dict}
         onClose={() => setIsSyncModalOpen(false)}
         onImportData={handleSyncImport}
+      />
+
+      {/* Share Result Modal */}
+      <ShareCardModal
+        isOpen={isShareModalOpen}
+        project={activeProject}
+        fullTimeline={fullTimelineAllDays}
+        targetTotalMinutes={targetTotalMinutes}
+        lang={lang}
+        dict={dict}
+        onClose={() => setIsShareModalOpen(false)}
+        onNotify={(msg) => showToast(msg)}
       />
     </div>
   );
