@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Database,
   Download,
+  HelpCircle,
   Info,
   Pencil,
   RefreshCw,
@@ -22,6 +23,7 @@ import { MilestonesSection, resolveProjectMilestones } from './components/Milest
 import { RecordsTable } from './components/RecordsTable';
 import { ShareCardModal } from './components/ShareCardModal';
 import { SyncCodeModal } from './components/SyncCodeModal';
+import { UserGuideModal } from './components/UserGuideModal';
 import {
   loadInitialData,
   loadInitialLanguage,
@@ -95,6 +97,7 @@ export default function App() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [isDataMenuOpen, setIsDataMenuOpen] = useState(false);
   const [activeViewTab, setActiveViewTab] = useState<'heatmap' | 'charts' | 'records'>('heatmap');
   const [isDraggingFile, setIsDraggingFile] = useState(false);
@@ -802,6 +805,18 @@ export default function App() {
               })}
             </div>
 
+            {/* Guide Button */}
+            <button
+              type="button"
+              onClick={() => setIsGuideModalOpen(true)}
+              aria-label={dict.guideBtn}
+              title={dict.guideBtn}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors whitespace-nowrap shrink-0"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-slate-500" />
+              <span className="hidden sm:inline">{dict.guideBtn}</span>
+            </button>
+
             {/* Data Menu Dropdown */}
             <div className="relative" ref={dataMenuRef}>
               <button
@@ -1362,6 +1377,13 @@ export default function App() {
         dict={dict}
         onClose={() => setIsShareModalOpen(false)}
         onNotify={(msg) => showToast(msg)}
+      />
+
+      {/* User Guide Modal */}
+      <UserGuideModal
+        isOpen={isGuideModalOpen}
+        dict={dict}
+        onClose={() => setIsGuideModalOpen(false)}
       />
     </div>
   );

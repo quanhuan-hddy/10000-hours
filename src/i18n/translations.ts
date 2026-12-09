@@ -115,6 +115,13 @@ export interface TranslationDict {
   shareDownloadBtn: string;
   shareNativeBtn: string;
   shareSavedToast: string;
+  guideBtn: string;
+  guideModalTitle: string;
+  guideGithubLabel: string;
+  guideSections: {
+    title: string;
+    items: string[];
+  }[];
   todayGoalHeading: string;
   todayGoalRemaining: (remStr: string, goalStr: string) => string;
   todayGoalMet: (goalStr: string) => string;
@@ -346,6 +353,41 @@ export const I18N: Record<Language, TranslationDict> = {
     shareDownloadBtn: 'Lưu ảnh (PNG)',
     shareNativeBtn: 'Chia sẻ ngay',
     shareSavedToast: 'Đã tạo ảnh kết quả!',
+    guideBtn: 'Hướng dẫn',
+    guideModalTitle: 'Hướng dẫn sử dụng',
+    guideGithubLabel: 'Xem mã nguồn & hướng dẫn đầy đủ trên GitHub',
+    guideSections: [
+      {
+        title: '1. Cài app vào điện thoại (dùng được cả khi Offline)',
+        items: [
+          'iPhone / iPad (Safari): Bấm nút Chia sẻ (ô vuông có mũi tên lên) → chọn "Thêm vào Màn hình chính" → bấm Thêm.',
+          'Android (Chrome): Bấm nút 3 chấm (⋮) góc trên phải → chọn "Cài đặt ứng dụng" (hoặc Thêm vào màn hình chính).',
+        ],
+      },
+      {
+        title: '2. Bắt đầu sử dụng',
+        items: [
+          'Xóa dữ liệu mẫu: Bấm Dữ liệu → Reset Data để xóa toàn bộ dữ liệu mẫu và bắt đầu mới.',
+          'Tạo dự án: Bấm "Chỉnh sửa" cạnh danh sách project để thêm mục tiêu, số phút/ngày và tổng giờ.',
+          'Bộ đếm giờ 3 chế độ: Count Down (đếm ngược mục tiêu hôm nay), Count Up (đếm xuôi tự do), và Pomodoro (chọn nhanh 25+2, 45+5, 75+5, 75+0 hoặc tự nhập phút).',
+          'Cột mốc & Chia sẻ: Bấm "Thêm cột mốc" để đặt mốc riêng (A1, B2...), và bấm "Chia sẻ" ở banner để lưu ảnh kết quả kèm QR code.',
+        ],
+      },
+      {
+        title: '3. Đồng bộ giữa máy tính & điện thoại (Sync Code)',
+        items: [
+          'Trên máy có dữ liệu: Vào Dữ liệu → Mã đồng bộ → bấm "Sao chép mã" (10KH1:...) rồi gửi qua Zalo/Notes.',
+          'Trên máy mới: Vào Dữ liệu → Mã đồng bộ → bấm "Dán" → bấm "Khôi phục dữ liệu".',
+        ],
+      },
+      {
+        title: '4. Sao lưu bằng file JSON & Lưu ý',
+        items: [
+          'Vào Dữ liệu → Export JSON để tải file dự phòng, hoặc Import JSON (có thể kéo-thả file vào trang trên máy tính).',
+          'Dữ liệu được lưu trực tiếp trên trình duyệt (localStorage) để bảo mật. Hãy sao lưu định kỳ trước khi xóa dữ liệu trình duyệt.',
+        ],
+      },
+    ],
     todayGoalHeading: 'MỤC TIÊU HÔM NAY',
     todayGoalRemaining: (remStr) => `${remStr}.`,
     todayGoalMet: (goalStr) => `Đã hoàn thành mục tiêu ${goalStr} hôm nay!`,
@@ -599,6 +641,41 @@ export const I18N: Record<Language, TranslationDict> = {
     shareDownloadBtn: 'Save Image (PNG)',
     shareNativeBtn: 'Share Now',
     shareSavedToast: 'Result card saved!',
+    guideBtn: 'User Guide',
+    guideModalTitle: 'User Guide',
+    guideGithubLabel: 'View full documentation & source on GitHub',
+    guideSections: [
+      {
+        title: '1. Install on your phone (works offline)',
+        items: [
+          'iPhone / iPad (Safari): Tap Share → "Add to Home Screen" → Add.',
+          'Android (Chrome): Tap menu (⋮) → "Install app" (or Add to Home screen).',
+        ],
+      },
+      {
+        title: '2. Getting started',
+        items: [
+          'Clear sample data: Open Data → Reset Data to wipe sample projects and start fresh.',
+          'Create a project: Click "Edit" next to the project tabs to add your goal, daily minutes, and total hours.',
+          '3-mode Live Timer: Count Down (remaining daily goal), Count Up, and customizable Pomodoro (25+2, 45+5, 75+5, 75+0, or custom minutes).',
+          'Milestones & Share: Add custom milestones anytime, and tap "Share" on the banner to save a PNG result card with QR code.',
+        ],
+      },
+      {
+        title: '3. Sync across devices (Sync Code)',
+        items: [
+          'On source device: Open Data → Sync Code → "Copy Code" (10KH1:...) and send it to yourself.',
+          'On target device: Open Data → Sync Code → "Paste" → "Restore Data".',
+        ],
+      },
+      {
+        title: '4. JSON Backup & Privacy',
+        items: [
+          'Use Data → Export JSON / Import JSON (or drag & drop a .json file onto the page on desktop).',
+          'All data is stored locally in your browser (localStorage). Back up periodically before clearing browser site data.',
+        ],
+      },
+    ],
     todayGoalHeading: "TODAY'S GOAL",
     todayGoalRemaining: (remStr) => `${remStr} left.`,
     todayGoalMet: (goalStr) => `Today's ${goalStr} goal completed!`,
@@ -853,6 +930,41 @@ export const I18N: Record<Language, TranslationDict> = {
     shareDownloadBtn: 'Bild speichern (PNG)',
     shareNativeBtn: 'Jetzt teilen',
     shareSavedToast: 'Ergebnisbild erstellt!',
+    guideBtn: 'Anleitung',
+    guideModalTitle: 'Bedienungsanleitung',
+    guideGithubLabel: 'Vollständige Anleitung & Quellcode auf GitHub',
+    guideSections: [
+      {
+        title: '1. Auf dem Handy installieren (auch offline nutzbar)',
+        items: [
+          'iPhone / iPad (Safari): Teilen antippen → „Zum Home-Bildschirm“ → Hinzufügen.',
+          'Android (Chrome): Menü (⋮) → „App installieren“ (oder Zum Startbildschirm hinzufügen).',
+        ],
+      },
+      {
+        title: '2. Erste Schritte',
+        items: [
+          'Beispieldaten löschen: Daten → Daten zurücksetzen wählen, um neu zu starten.',
+          'Projekt anlegen: Auf „Bearbeiten“ klicken, um eigene Ziele und Tagesminuten festzulegen.',
+          '3-Modus-Timer: Count Down (Rest-Tagesziel), Count Up und anpassbares Pomodoro (25+2, 45+5, 75+5, 75+0 oder eigene Minuten).',
+          'Meilensteine & Teilen: Eigene Meilensteine hinzufügen und über „Teilen“ ein Ergebnisbild mit QR-Code speichern.',
+        ],
+      },
+      {
+        title: '3. Geräte synchronisieren (Sync-Code)',
+        items: [
+          'Auf dem Quellgerät: Daten → Sync-Code → „Code kopieren“ (10KH1:...).',
+          'Auf dem Zielgerät: Daten → Sync-Code → „Einfügen“ → „Daten wiederherstellen“.',
+        ],
+      },
+      {
+        title: '4. JSON-Backup & Datenschutz',
+        items: [
+          'Über Daten → JSON exportieren / importieren (am PC auch per Drag & Drop möglich).',
+          'Alle Daten werden lokal im Browser (localStorage) gespeichert. Erstelle regelmäßig ein Backup.',
+        ],
+      },
+    ],
     todayGoalHeading: 'TAGESZIEL HEUTE',
     todayGoalRemaining: (remStr) => `Noch ${remStr}.`,
     todayGoalMet: (goalStr) => `Heutiges Ziel (${goalStr}) erreicht!`,
