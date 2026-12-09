@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Share2, X } from 'lucide-react';
+import QRCode from 'qrcode';
 import type { TranslationDict } from '../i18n/translations';
 import type { Language, Project, TimelineDay } from '../types/dashboard';
 import { computeStreaks, formatDateStr } from '../utils/analytics';
@@ -90,6 +91,35 @@ function drawLinkIcon(ctx: CanvasRenderingContext2D, x: number, y: number, size:
   ctx.lineTo(13.1, 17.1);
   ctx.stroke();
   ctx.restore();
+}
+
+function drawQrCode(
+  ctx: CanvasRenderingContext2D,
+  url: string,
+  x: number,
+  y: number,
+  boxSize: number
+) {
+  const qr = QRCode.create(url, { errorCorrectionLevel: 'M' });
+  const count = qr.modules.size;
+  const padding = 8;
+  const inner = boxSize - padding * 2;
+  const cell = inner / count;
+
+  ctx.fillStyle = '#ffffff';
+  drawRoundedRect(ctx, x, y, boxSize, boxSize, 12);
+  ctx.fill();
+
+  ctx.fillStyle = '#0f172a';
+  for (let row = 0; row < count; row += 1) {
+    for (let col = 0; col < count; col += 1) {
+      if (qr.modules.get(row, col)) {
+        const rx = x + padding + col * cell;
+        const ry = y + padding + row * cell;
+        ctx.fillRect(Math.floor(rx), Math.floor(ry), Math.ceil(cell), Math.ceil(cell));
+      }
+    }
+  }
 }
 
 function wrapText(
@@ -351,18 +381,20 @@ export function ShareCardModal({
     ctx.font = `700 23px ${mono}`;
     ctx.fillText(nextVal, col3X, statsY + 46, colW - 24);
 
-    // Divider & Footer with Link icon
+    // Divider & Footer with Link icon + QR Code
     ctx.strokeStyle = '#1e293b';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(padX, 920);
-    ctx.lineTo(size - padX, 920);
+    ctx.moveTo(padX, 898);
+    ctx.lineTo(size - padX, 898);
     ctx.stroke();
 
-    drawLinkIcon(ctx, padX, 954, 24);
-    ctx.fillStyle = '#64748b';
+    drawLinkIcon(ctx, padX, 950, 24);
+    ctx.fillStyle = '#94a3b8';
     ctx.font = `500 22px ${mono}`;
-    ctx.fillText('10k-hours.ai.studio', padX + 34, 974);
+    ctx.fillText('10k-hours.ai.studio', padX + 34, 970);
+
+    drawQrCode(ctx, 'https://10k-hours.ai.studio/', size - padX - 96, 916, 96);
 
     setPreviewUrl(canvas.toDataURL('image/png'));
   }, [isOpen, project, fullTimeline, targetTotalMinutes, lang, dict]);
