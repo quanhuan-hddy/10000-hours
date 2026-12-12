@@ -189,7 +189,7 @@ export function loadTimerState(): TimerState {
   }
   return {
     isRunning: false,
-    mode: 'countup',
+    mode: 'countdown',
     projectId: null,
     startTimeMs: 0,
     targetSeconds: 0,

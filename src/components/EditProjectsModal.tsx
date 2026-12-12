@@ -19,6 +19,19 @@ interface ProjectDraft {
   totalHours: string;
 }
 
+function computeForecast(remainingMinutes: number, dailyMins: number, locale: string) {
+  if (dailyMins <= 0 || remainingMinutes <= 0) return null;
+  const days = Math.ceil(remainingMinutes / dailyMins);
+  const years = (days / 365).toFixed(1);
+  const estDate = new Date();
+  estDate.setDate(estDate.getDate() + days);
+  return {
+    daysStr: days.toLocaleString(locale),
+    years,
+    dateStr: estDate.toLocaleDateString(locale),
+  };
+}
+
 export function EditProjectsModal({
   isOpen,
   projects,
@@ -166,6 +179,68 @@ export function EditProjectsModal({
                 />
               </div>
             </div>
+
+            {(() => {
+              const parsedDaily = parseInt(newDaily, 10);
+              const parsedTotalHours = parseInt(newTotalHours, 10);
+              const finishForecast =
+                parsedDaily > 0 && parsedTotalHours > 0
+                  ? computeForecast(parsedTotalHours * 60, parsedDaily, dict.locale)
+                  : null;
+              if (!finishForecast) return null;
+
+              const previewMilestones = dict.defaultMilestones
+                .filter((m) => m.targetHours <= parsedTotalHours)
+                .slice(0, 4);
+
+              return (
+                <div className="bg-white rounded-lg border border-slate-200 p-3 space-y-2 text-xs">
+                  <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                    {dict.projPreviewTitle}
+                  </div>
+                  <div className="font-semibold text-slate-800">
+                    {dict.projPreviewFinish(
+                      finishForecast.daysStr,
+                      finishForecast.years,
+                      finishForecast.dateStr
+                    )}
+                  </div>
+                  {previewMilestones.length > 0 && (
+                    <div className="space-y-1.5 pt-1 border-t border-slate-100">
+                      <div className="text-[11px] text-slate-500">
+                        {dict.projPreviewMilestonesLabel}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {previewMilestones.map((m) => {
+                          const mForecast = computeForecast(
+                            m.targetHours * 60,
+                            parsedDaily,
+                            dict.locale
+                          );
+                          if (!mForecast) return null;
+                          return (
+                            <span
+                              key={m.targetHours}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 text-[11px] text-slate-700"
+                            >
+                              <span className="font-semibold text-slate-900">
+                                {dict.projPreviewMilestoneLabel(
+                                  m.targetHours.toLocaleString(dict.locale)
+                                )}
+                              </span>
+                              <span className="text-slate-400">·</span>
+                              <span className="font-mono text-slate-500">
+                                {dict.projPreviewMilestoneEta(mForecast.daysStr, mForecast.dateStr)}
+                              </span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
             <div className="flex justify-end">
               <button
                 type="submit"
@@ -192,6 +267,18 @@ export function EditProjectsModal({
                     totalHours: String(Math.round((p.targetTotalMinutes || 600000) / 60)),
                   };
                   const recordDays = Object.keys(p.dailyRecords || {}).length;
+                  const loggedMins = Object.values(p.dailyRecords || {}).reduce(
+                    (s, v) => s + (Number(v) || 0),
+                    0
+                  );
+                  const draftDaily = parseInt(draft.dailyMins, 10);
+                  const draftTotalHours = parseInt(draft.totalHours, 10);
+                  const remMins =
+                    draftTotalHours > 0 ? Math.max(0, draftTotalHours * 60 - loggedMins) : 0;
+                  const rowForecast =
+                    draftDaily > 0 && draftTotalHours > 0 && remMins > 0
+                      ? computeForecast(remMins, draftDaily, dict.locale)
+                      : null;
                   const isConfirming = confirmDeleteId === p.id;
 
                   return (
@@ -253,6 +340,22 @@ export function EditProjectsModal({
                           </button>
                         </div>
                       </div>
+
+                      {draftDaily > 0 && draftTotalHours > 0 && (
+                        remMins === 0 ? (
+                          <div className="text-[11px] text-emerald-700 font-medium">
+                            {dict.forecastDone}
+                          </div>
+                        ) : rowForecast ? (
+                          <div className="text-[11px] text-slate-500 font-mono tabular-nums">
+                            {dict.projPreviewRemaining(
+                              rowForecast.daysStr,
+                              rowForecast.years,
+                              rowForecast.dateStr
+                            )}
+                          </div>
+                        ) : null
+                      )}
 
                       {isConfirming && (
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-red-100 bg-red-50/70 -mx-4 -mb-4 px-4 py-3">

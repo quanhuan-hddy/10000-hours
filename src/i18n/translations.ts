@@ -44,12 +44,22 @@ export interface TranslationDict {
   rangeLabel: string;
   rangeOptions: Record<RangeFilter, string>;
   timerLabel: string;
+  timerFocusBtn: string;
+  timerFocusExitBtn: string;
+  timerFocusExitFull: string;
+  timerFocusReadyPrompt: string;
+  timerFocusRemainingLine: (remStr: string) => string;
+  timerFocusGoalDoneLine: string;
+  timerFocusSettingsBtn: string;
+  timerFocusStartBtn: string;
   timerModes: {
     countdown: string;
     countup: string;
     pomodoro: (work: number, brk: number) => string;
   };
   timerCountdownReady: (mins: number) => string;
+  timerCountdownGoalBtn: string;
+  timerCountdownCustomReady: (durStr: string) => string;
   timerPomodoroReady: (work: number, brk: number) => string;
   timerPomodoroWorkBadge: (work: number) => string;
   timerPomodoroBreakBadge: (brk: number) => string;
@@ -75,6 +85,12 @@ export interface TranslationDict {
   lblNewDaily: string;
   lblNewTotal: string;
   addProjSubmit: string;
+  projPreviewTitle: string;
+  projPreviewFinish: (days: string, yrs: string, dateStr: string) => string;
+  projPreviewRemaining: (days: string, yrs: string, dateStr: string) => string;
+  projPreviewMilestonesLabel: string;
+  projPreviewMilestoneLabel: (hours: string) => string;
+  projPreviewMilestoneEta: (days: string, dateStr: string) => string;
   existingProjectsHeading: string;
   saveProjBtn: string;
   deleteProjBtn: string;
@@ -104,7 +120,7 @@ export interface TranslationDict {
   bannerStartDateLabel: string;
   bannerCurrentStreakLabel: string;
   bannerDaysUnit: string;
-  bannerForecastShort: (dateStr: string) => string;
+  bannerForecastShort: (targetLabel: string, dateStr: string) => string;
   shareBtn: string;
   shareModalTitle: string;
   shareHeadline: (hours: string, projectName: string) => string;
@@ -273,13 +289,23 @@ export const I18N: Record<Language, TranslationDict> = {
       '30': '30 ngày gần nhất',
       month: 'Tháng gần nhất',
     },
-    timerLabel: 'Bộ đếm giờ trực tiếp',
+    timerLabel: 'Bộ đếm giờ',
+    timerFocusBtn: 'Focus',
+    timerFocusExitBtn: 'Thoát',
+    timerFocusExitFull: 'Thoát focus',
+    timerFocusReadyPrompt: 'Sẵn sàng cho một phiên tập trung?',
+    timerFocusRemainingLine: (remStr) => `Mục tiêu hôm nay còn ${remStr}`,
+    timerFocusGoalDoneLine: 'Bạn đã hoàn thành mục tiêu hôm nay!',
+    timerFocusSettingsBtn: 'Thiết lập',
+    timerFocusStartBtn: 'Bắt đầu',
     timerModes: {
       countdown: 'Count Down',
       countup: 'Count Up',
       pomodoro: (work, brk) => `Pomodoro (${work}+${brk})`,
     },
     timerCountdownReady: (mins) => `Đếm ngược ${mins} phút mục tiêu hôm nay`,
+    timerCountdownGoalBtn: 'Mục tiêu hôm nay',
+    timerCountdownCustomReady: (durStr) => `Đếm ngược tùy chỉnh ${durStr} (không đổi mục tiêu ngày)`,
     timerPomodoroReady: (work, brk) =>
       brk > 0 ? `${work} phút tập trung + ${brk} phút nghỉ` : `${work} phút tập trung liên tục`,
     timerPomodoroWorkBadge: (work) => `Tập trung ${work}p`,
@@ -310,6 +336,14 @@ export const I18N: Record<Language, TranslationDict> = {
     lblNewDaily: 'Mục tiêu ngày (phút)',
     lblNewTotal: 'Tổng mục tiêu (giờ)',
     addProjSubmit: 'Thêm Project',
+    projPreviewTitle: 'Dự báo tiến độ với mục tiêu này',
+    projPreviewFinish: (days, yrs, dateStr) =>
+      `Hoàn thành sau ~${days} ngày (~${yrs} năm · dự kiến ${dateStr})`,
+    projPreviewRemaining: (days, yrs, dateStr) =>
+      `Dự kiến còn ~${days} ngày (~${yrs} năm · ${dateStr})`,
+    projPreviewMilestonesLabel: 'Các cột mốc dự kiến:',
+    projPreviewMilestoneLabel: (hours) => `${hours} giờ đầu tiên`,
+    projPreviewMilestoneEta: (days, dateStr) => `~${days} ngày (${dateStr})`,
     existingProjectsHeading: 'Danh sách Project hiện có',
     saveProjBtn: 'Lưu',
     deleteProjBtn: 'Xóa',
@@ -342,7 +376,8 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerStartDateLabel: 'Ngày bắt đầu',
     bannerCurrentStreakLabel: 'Chuỗi hiện tại',
     bannerDaysUnit: 'ngày',
-    bannerForecastShort: (dateStr) => `Dự kiến hoàn thành vào ${dateStr}`,
+    bannerForecastShort: (targetLabel, dateStr) =>
+      `Dự kiến hoàn thành ${targetLabel} giờ vào ${dateStr}`,
     shareBtn: 'Chia sẻ',
     shareModalTitle: 'Chia sẻ kết quả',
     shareHeadline: (hours, projectName) => `Đã đạt ${hours} giờ "${projectName}"`,
@@ -561,13 +596,24 @@ export const I18N: Record<Language, TranslationDict> = {
       '30': 'Last 30 days',
       month: 'Latest month',
     },
-    timerLabel: 'Live Timer',
+    timerLabel: 'Timer',
+    timerFocusBtn: 'Focus',
+    timerFocusExitBtn: 'Exit',
+    timerFocusExitFull: 'Exit focus',
+    timerFocusReadyPrompt: 'Ready for a focus session?',
+    timerFocusRemainingLine: (remStr) => `Today's goal: ${remStr} remaining`,
+    timerFocusGoalDoneLine: "Today's daily goal is complete!",
+    timerFocusSettingsBtn: 'Settings',
+    timerFocusStartBtn: 'Start',
     timerModes: {
       countdown: 'Count Down',
       countup: 'Count Up',
       pomodoro: (work, brk) => `Pomodoro (${work}+${brk})`,
     },
     timerCountdownReady: (mins) => `Count down ${mins} min for today's goal`,
+    timerCountdownGoalBtn: "Today's goal",
+    timerCountdownCustomReady: (durStr) =>
+      `Custom countdown ${durStr} (daily goal unchanged)`,
     timerPomodoroReady: (work, brk) =>
       brk > 0 ? `${work} min focus + ${brk} min break` : `${work} min uninterrupted focus`,
     timerPomodoroWorkBadge: (work) => `Focus ${work}m`,
@@ -598,6 +644,14 @@ export const I18N: Record<Language, TranslationDict> = {
     lblNewDaily: 'Daily Goal (min)',
     lblNewTotal: 'Total Goal (hrs)',
     addProjSubmit: 'Add Project',
+    projPreviewTitle: 'Estimated timeline at this pace',
+    projPreviewFinish: (days, yrs, dateStr) =>
+      `Finish in ~${days} days (~${yrs} yrs · est. ${dateStr})`,
+    projPreviewRemaining: (days, yrs, dateStr) =>
+      `Est. ~${days} days left (~${yrs} yrs · ${dateStr})`,
+    projPreviewMilestonesLabel: 'Estimated milestones:',
+    projPreviewMilestoneLabel: (hours) => `First ${hours} hrs`,
+    projPreviewMilestoneEta: (days, dateStr) => `~${days}d (${dateStr})`,
     existingProjectsHeading: 'Existing Projects',
     saveProjBtn: 'Save',
     deleteProjBtn: 'Delete',
@@ -630,7 +684,8 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerStartDateLabel: 'Start Date',
     bannerCurrentStreakLabel: 'Current Streak',
     bannerDaysUnit: 'days',
-    bannerForecastShort: (dateStr) => `Estimated completion on ${dateStr}`,
+    bannerForecastShort: (targetLabel, dateStr) =>
+      `Estimated to reach ${targetLabel} hrs on ${dateStr}`,
     shareBtn: 'Share',
     shareModalTitle: 'Share Milestone',
     shareHeadline: (hours, projectName) => `Reached ${hours} hrs on "${projectName}"`,
@@ -850,13 +905,24 @@ export const I18N: Record<Language, TranslationDict> = {
       '30': 'Letzte 30 Tage',
       month: 'Letzter Monat',
     },
-    timerLabel: 'Live-Stoppuhr',
+    timerLabel: 'Timer',
+    timerFocusBtn: 'Fokus',
+    timerFocusExitBtn: 'Beenden',
+    timerFocusExitFull: 'Fokus beenden',
+    timerFocusReadyPrompt: 'Bereit für eine Fokus-Einheit?',
+    timerFocusRemainingLine: (remStr) => `Tagesziel: noch ${remStr}`,
+    timerFocusGoalDoneLine: 'Heutiges Tagesziel erreicht!',
+    timerFocusSettingsBtn: 'Einstellungen',
+    timerFocusStartBtn: 'Starten',
     timerModes: {
       countdown: 'Count Down',
       countup: 'Count Up',
       pomodoro: (work, brk) => `Pomodoro (${work}+${brk})`,
     },
     timerCountdownReady: (mins) => `${mins} Min. Tagesziel herunterzählen`,
+    timerCountdownGoalBtn: 'Tagesziel',
+    timerCountdownCustomReady: (durStr) =>
+      `Eigener Countdown ${durStr} (Tagesziel unverändert)`,
     timerPomodoroReady: (work, brk) =>
       brk > 0 ? `${work} Min. Fokus + ${brk} Min. Pause` : `${work} Min. Fokus am Stück`,
     timerPomodoroWorkBadge: (work) => `Fokus ${work}m`,
@@ -887,6 +953,14 @@ export const I18N: Record<Language, TranslationDict> = {
     lblNewDaily: 'Tagesziel (Min.)',
     lblNewTotal: 'Gesamtziel (Std.)',
     addProjSubmit: 'Projekt hinzufügen',
+    projPreviewTitle: 'Geschätzter Zeitplan bei diesem Tempo',
+    projPreviewFinish: (days, yrs, dateStr) =>
+      `Ziel in ~${days} Tagen (~${yrs} Jahre · ca. ${dateStr})`,
+    projPreviewRemaining: (days, yrs, dateStr) =>
+      `Noch ca. ~${days} Tage (~${yrs} Jahre · ${dateStr})`,
+    projPreviewMilestonesLabel: 'Geschätzte Meilensteine:',
+    projPreviewMilestoneLabel: (hours) => `Erste ${hours} Std.`,
+    projPreviewMilestoneEta: (days, dateStr) => `~${days} T. (${dateStr})`,
     existingProjectsHeading: 'Vorhandene Projekte',
     saveProjBtn: 'Speichern',
     deleteProjBtn: 'Löschen',
@@ -919,7 +993,8 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerStartDateLabel: 'Startdatum',
     bannerCurrentStreakLabel: 'Aktuelle Serie',
     bannerDaysUnit: 'Tage',
-    bannerForecastShort: (dateStr) => `Voraussichtlich erreicht am ${dateStr}`,
+    bannerForecastShort: (targetLabel, dateStr) =>
+      `Voraussichtlich ${targetLabel} Std. erreicht am ${dateStr}`,
     shareBtn: 'Teilen',
     shareModalTitle: 'Ergebnis teilen',
     shareHeadline: (hours, projectName) => `${hours} Std. für „${projectName}" erreicht`,

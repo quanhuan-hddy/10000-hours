@@ -59,7 +59,12 @@ export function MasterProgressBanner({
     const lastDate = fullTimeline[fullTimeline.length - 1].date;
     const estDate = new Date(lastDate);
     estDate.setDate(estDate.getDate() + daysNeeded);
-    forecastLine = dict.bannerForecastShort(estDate.toLocaleDateString(dict.locale));
+    const targetShortLabel =
+      targetHours === 10000 ? '10k' : targetHours.toLocaleString(dict.locale);
+    forecastLine = dict.bannerForecastShort(
+      targetShortLabel,
+      estDate.toLocaleDateString(dict.locale)
+    );
   }
 
   // SVG progress ring geometry

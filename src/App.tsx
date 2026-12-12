@@ -98,6 +98,7 @@ export default function App() {
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
+  const [isFocusMode, setIsFocusMode] = useState(false);
   const [isDataMenuOpen, setIsDataMenuOpen] = useState(false);
   const [activeViewTab, setActiveViewTab] = useState<'heatmap' | 'charts' | 'records'>('heatmap');
   const [isDraggingFile, setIsDraggingFile] = useState(false);
@@ -106,9 +107,10 @@ export default function App() {
 
   const [timerState, setTimerState] = useState<TimerState>(() => loadTimerState());
   const [selectedTimerMode, setSelectedTimerMode] = useState<TimerMode>(() =>
-    timerState.isRunning ? timerState.mode : 'countup'
+    timerState.isRunning ? timerState.mode : 'countdown'
   );
   const [pomodoroConfig, setPomodoroConfig] = useState<PomodoroConfig>(() => loadPomodoroConfig());
+  const [customCountdownMinutes, setCustomCountdownMinutes] = useState<number | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -164,6 +166,26 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+
+  // Reset custom Count Down duration when switching projects
+  useEffect(() => {
+    setCustomCountdownMinutes(null);
+  }, [activeProject?.id]);
+
+  // Focus Mode: Escape key to exit + lock body scroll while focused
+  useEffect(() => {
+    if (!isFocusMode) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFocusMode(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFocusMode]);
 
   // Live timer ticking interval
   useEffect(() => {
@@ -744,6 +766,8 @@ export default function App() {
   const todayStr = formatDateStr(new Date());
   const todayMins = activeProject ? Number(activeProject.dailyRecords?.[todayStr]) || 0 : 0;
   const todayRemainingMins = Math.max(0, dailyGoal - todayMins);
+  const defaultCountdownMinutes = todayRemainingMins > 0 ? todayRemainingMins : dailyGoal;
+  const effectiveCountdownMinutes = customCountdownMinutes ?? defaultCountdownMinutes;
   const todayDoneHours = Math.floor(todayMins / 60);
   const todayDoneMins = Math.round(todayMins % 60);
   const todayPct = dailyGoal > 0 ? Math.min(100, (todayMins / dailyGoal) * 100) : 0;
@@ -1065,14 +1089,19 @@ export default function App() {
           selectedMode={selectedTimerMode}
           pomodoroConfig={pomodoroConfig}
           elapsedSeconds={elapsedSeconds}
-          countdownTargetMinutes={todayRemainingMins > 0 ? todayRemainingMins : dailyGoal}
+          countdownTargetMinutes={effectiveCountdownMinutes}
+          todayRemainingMins={todayRemainingMins}
+          isCustomCountdown={customCountdownMinutes !== null}
           runningProject={runningProject}
           runningProjectColorClass={runningProjectColorClass}
           timerNotice={timerNotice}
+          isFocusMode={isFocusMode}
           dict={dict}
           onSelectMode={setSelectedTimerMode}
           onChangePomodoroConfig={handlePomodoroConfigChange}
-          onToggle={() => handleToggleTimer(todayRemainingMins > 0 ? todayRemainingMins : dailyGoal)}
+          onChangeCountdownMinutes={setCustomCountdownMinutes}
+          onToggleFocus={() => setIsFocusMode((prev) => !prev)}
+          onToggle={() => handleToggleTimer(effectiveCountdownMinutes)}
           onDiscard={() => handleDiscardTimer(false)}
         />
 
