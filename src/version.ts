@@ -1,6 +1,6 @@
 import type { Language } from './types/dashboard';
 
-export const APP_VERSION = '20261213-a3f9c2e';
+export const APP_VERSION = '20261213-c7e4b19';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 export const APP_CHANGELOG: ChangelogEntry[] = [
   {
     version: APP_VERSION,
+    summary: {
+      vi: 'Đổi lưới 100 ô trong tab Hành trình sang lưới 100 ngày theo mức độ tập trung (Streak & Focus Heatmap), hỗ trợ rê/chạm xem chi tiết từng ngày.',
+      en: 'Converted the 100-cell grid in Journey to a 100-day Streak & Focus Intensity Heatmap with hover/tap daily inspection.',
+      de: 'Das 100-Felder-Raster im Tab Reise auf eine 100-Tage-Fokus- & Serien-Heatmap mit Tipp-/Hover-Detailansicht umgestellt.',
+    },
+  },
+  {
+    version: '20261213-a3f9c2e',
     summary: {
       vi: 'Nâng cấp toàn diện UI/UX: bố cục 3 tab (Hôm nay · Hành trình · Phân tích), nút tròn Focus trung tâm kèm phím tắt F/Space, lưới 100 ô 10.000 giờ, quản lý Project dạng 2 cột / bottom sheet, tối ưu cảm ứng iOS & Android.',
       en: 'Major UI/UX upgrade: 3-tab layout (Today · Journey · Analytics), circular Focus hero CTA with F/Space shortcuts, 100-cell 10,000h journey grid, 2-column / bottom-sheet Project Manager, and touch-friendly iOS & Android ergonomics.',

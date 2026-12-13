@@ -1448,6 +1448,8 @@ export default function App() {
                         project={activeProject}
                         fullTimeline={fullTimelineAllDays}
                         targetTotalMinutes={targetTotalMinutes}
+                        dailyGoal={dailyGoal}
+                        lang={lang}
                         dict={dict}
                         onShare={() => setIsShareModalOpen(true)}
                       />

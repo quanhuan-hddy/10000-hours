@@ -1,13 +1,13 @@
 # Tài liệu Mô tả Sản phẩm & Kiến trúc UI/UX — App **10k Uhr (10,000 Hours)**
 
-> Phiên bản tài liệu cập nhật theo bản nâng cấp UI/UX **`version 20261213-a3f9c2e`**. Tài liệu mô tả đầy đủ triết lý, hệ thống thiết kế, kiến trúc 3 tab, các thành phần giao diện và luồng người dùng hiện tại trên mã nguồn để phục vụ bảo trì và các vòng tối ưu tiếp theo.
+> Phiên bản tài liệu cập nhật theo bản nâng cấp UI/UX **`version 20261213-c7e4b19`**. Tài liệu mô tả đầy đủ triết lý, hệ thống thiết kế, kiến trúc 3 tab, các thành phần giao diện và luồng người dùng hiện tại trên mã nguồn để phục vụ bảo trì và các vòng tối ưu tiếp theo.
 
 ---
 
 ## 1. Tổng quan sản phẩm (Product Overview)
 
 - **Tên ứng dụng:** 10k Uhr / Theo dõi tiến độ 10,000 Giờ (`10,000 Hours — Progress Dashboard`)
-- **Phiên bản hiện tại:** `version 20261213-a3f9c2e` (quy ước `yyyymmdd-<short-hash>`, định nghĩa tập trung tại `src/version.ts`)
+- **Phiên bản hiện tại:** `version 20261213-c7e4b19` (quy ước `yyyymmdd-<short-hash>`, định nghĩa tập trung tại `src/version.ts`)
 - **URL live:** `https://10k-hours.ai.studio/`
 - **Repository:** `https://github.com/quanhuan-hddy/10000-hours`
 - **Thông điệp cốt lõi (Tagline):**
@@ -70,7 +70,7 @@
    - Hàng preset chọn nhanh 1 chạm (*Tiếng Đức*, *Yoga*, *Đọc sách*, *Nhạc cụ*, *Lập trình*) giúp mở thẳng form tạo Project đã điền sẵn tên.
    - Nút CTA chính **"Tạo project đầu tiên"** + liên kết phụ **"Tôi đã có mã đồng bộ"** (mở `SyncCodeModal`).
 2. **Desktop Left Sidebar (`>= 768px`) & Mobile Shell (`< 768px`):**
-   - **Sidebar trái (Desktop):** Logo `10K · 10k Uhr` + tagline 168 giờ/tuần hiển thị đầy đủ nhiều dòng → 3 tab điều hướng (`Hôm nay`, `Hành trình`, `Phân tích`) → Cụm công cụ đáy (`VIE | ENG | DEU`, nút `?` Hướng dẫn, menu dropdown `Dữ liệu` mở lên trên) → dòng `version 20261213-a3f9c2e` chữ nhỏ mờ (`text-[10px] text-slate-400`).
+   - **Sidebar trái (Desktop):** Logo `10K · 10k Uhr` + tagline 168 giờ/tuần hiển thị đầy đủ nhiều dòng → 3 tab điều hướng (`Hôm nay`, `Hành trình`, `Phân tích`) → Cụm công cụ đáy (`VIE | ENG | DEU`, nút `?` Hướng dẫn, menu dropdown `Dữ liệu` mở lên trên) → dòng `version 20261213-c7e4b19` chữ nhỏ mờ (`text-[10px] text-slate-400`).
    - **Mobile Top Header & Fixed Bottom Nav:** Header dính trên cùng có logo, `VIE | ENG | DEU`, nút `?` và menu `Dữ liệu`; đáy màn hình cố định thanh 3 tab `Hôm nay | Hành trình | Phân tích` thuận tiện bấm một tay.
 3. **Thanh chọn Project 1 chạm (Project Quick-Selector Strip):**
    - Nằm ngay đầu vùng nội dung ở cả 3 tab (trừ màn hình Focus toàn màn hình).
@@ -108,10 +108,10 @@ Bố cục 2 cột trên Desktop (`lg:grid-cols-12`, trái 7 cột ~60% · phả
 ### C. Tab 2 — `Hành trình` (Master Progress & Milestones)
 Bố cục 2 cột trên Desktop (`lg:grid-cols-12`, trái 7 cột · phải 5 cột):
 
-1. **Lưới 100 Ô Hành trình (`MasterProgressBanner.tsx`, nền tối `slate-900`):**
+1. **Lưới 100 Ngày Focus & Streak (`MasterProgressBanner.tsx`, nền tối `slate-900`):**
    - Số giờ tích lũy cỡ lớn (`tabular-nums`), `%` mục tiêu tổng (`10.000 giờ`), dòng dự báo ngày hoàn thành, và nút **`Chia sẻ`** mở `ShareCardModal`.
-   - **Lưới `20 × 5 = 100 ô vuông`:** Mỗi ô đại diện cho **1% mục tiêu tổng** (= 100 giờ đối với mục tiêu 10.000h): ô đã qua tô xanh ngọc (`emerald-500`), ô hiện tại sáng viền nhấn, ô còn lại nền tối `slate-800`.
-   - Dòng đáy: *Mỗi ô là X giờ · Bắt đầu DD/MM/YYYY* + badge ngọn lửa chuỗi hiện tại.
+   - **Lưới `20 × 5 = 100 ô vuông` (100-Day Focus Heatmap):** **Mỗi ô là 1 ngày** (tăng dần từ ngày bắt đầu nếu `<= 100` ngày, hoặc cuộn 100 ngày gần nhất nếu `> 100` ngày). Tô 5 mức sắc độ xanh ngọc trên nền tối (`slate-800` → `emerald-900` → `emerald-700` → `emerald-500` → `emerald-300`) theo `%` hoàn thành mục tiêu ngày; ngày hôm nay có viền trắng mảnh; hỗ trợ rê chuột (desktop) và chạm từng ô (iOS/Android) để xem chi tiết ngày đó.
+   - Dòng đáy: Chú thích *Mỗi ô là 1 ngày* (hoặc chi tiết ngày đang chọn) + dải màu chú giải *Ít → Đạt/Vượt mục tiêu* + badge ngọn lửa chuỗi hiện tại.
 2. **Danh sách Cột mốc cảm hứng (`MilestonesSection.tsx`):**
    - Chuyển từ timeline cuộn ngang sang **danh sách dọc dễ chạm**, tự động highlight thẻ cột mốc kế tiếp với thanh tiến độ nhỏ.
    - Nút xóa `×` luôn hiển thị (không giấu bằng `hover`), form **`+ Thêm cột mốc`** inline ngay trong thẻ.
@@ -155,9 +155,9 @@ Bố cục 2 cột trên Desktop (`lg:grid-cols-12`, trái 7 cột · phải 5 c
 
 ---
 
-## 6. Ghi chú hoàn thiện & Quy ước bảo trì (`version 20261213-a3f9c2e`)
+## 6. Ghi chú hoàn thiện & Quy ước bảo trì (`version 20261213-c7e4b19`)
 
 - **Quy ước phiên bản (`src/version.ts`):**
-  - Định dạng chuẩn: `version yyyymmdd-<mã>` (ví dụ `version 20261213-a3f9c2e`).
+  - Định dạng chuẩn: `version yyyymmdd-<mã>` (ví dụ `version 20261213-c7e4b19`).
   - Mỗi bản cập nhật cần cập nhật `APP_VERSION` và thêm 1 mục mô tả ngắn gọn (đủ 3 ngôn ngữ `vi`, `en`, `de`) vào đầu mảng `APP_CHANGELOG` để tự động đồng bộ giữa Sidebar Desktop và mục *Lịch sử cập nhật* trong `UserGuideModal`.
 - **Tính nhất quán đa ngôn ngữ:** Mọi thay đổi UI cần đối chiếu hiển thị bằng cả `VIE`, `ENG` và đặc biệt là `DEU` trên viewport mobile `360px` và desktop `1280px`.

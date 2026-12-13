@@ -262,7 +262,7 @@ export interface TranslationDict {
   navTabs: { today: string; journey: string; analytics: string };
   journeyTitle: string;
   analyticsTitle: string;
-  journeyGridCaption: (unitPerCell: string, startDate: string) => string;
+  journeyGridCaption: (startDate: string, isRolling100: boolean) => string;
   journeyPctSummary: (pct: string, targetH: string) => string;
   milestoneReachedLabel: string;
   milestoneLeftLabel: (hrs: string) => string;
@@ -605,7 +605,8 @@ export const I18N: Record<Language, TranslationDict> = {
     navTabs: { today: 'Hôm nay', journey: 'Hành trình', analytics: 'Phân tích' },
     journeyTitle: 'Hành trình',
     analyticsTitle: 'Phân tích',
-    journeyGridCaption: (unitPerCell, startDate) => `Mỗi ô là ${unitPerCell} giờ · Bắt đầu ${startDate}`,
+    journeyGridCaption: (startDate, isRolling100) =>
+      isRolling100 ? '100 ngày gần nhất · mỗi ô là 1 ngày' : `Mỗi ô là 1 ngày · Bắt đầu ${startDate}`,
     journeyPctSummary: (pct, targetH) => `${pct}% của ${targetH} giờ`,
     milestoneReachedLabel: 'Đã đạt',
     milestoneLeftLabel: (hrs) => `Còn ${hrs} giờ`,
@@ -951,8 +952,8 @@ export const I18N: Record<Language, TranslationDict> = {
     navTabs: { today: 'Today', journey: 'Journey', analytics: 'Analytics' },
     journeyTitle: 'Journey',
     analyticsTitle: 'Analytics',
-    journeyGridCaption: (unitPerCell, startDate) =>
-      `Each square = ${unitPerCell} hrs · Started ${startDate}`,
+    journeyGridCaption: (startDate, isRolling100) =>
+      isRolling100 ? 'Last 100 days · 1 cell = 1 day' : `1 cell = 1 day · Started ${startDate}`,
     journeyPctSummary: (pct, targetH) => `${pct}% of ${targetH} hours`,
     milestoneReachedLabel: 'Reached',
     milestoneLeftLabel: (hrs) => `${hrs} hrs left`,
@@ -1298,8 +1299,8 @@ export const I18N: Record<Language, TranslationDict> = {
     navTabs: { today: 'Heute', journey: 'Reise', analytics: 'Analyse' },
     journeyTitle: 'Reise',
     analyticsTitle: 'Analyse',
-    journeyGridCaption: (unitPerCell, startDate) =>
-      `Jedes Feld = ${unitPerCell} Std. · Start ${startDate}`,
+    journeyGridCaption: (startDate, isRolling100) =>
+      isRolling100 ? 'Letzte 100 Tage · 1 Feld = 1 Tag' : `1 Feld = 1 Tag · Start ${startDate}`,
     journeyPctSummary: (pct, targetH) => `${pct}% von ${targetH} Stunden`,
     milestoneReachedLabel: 'Erreicht',
     milestoneLeftLabel: (hrs) => `Noch ${hrs} Std.`,
