@@ -18,6 +18,8 @@ interface HeatmapCell {
 
 export function ActivityHeatmap({ fullTimeline, dailyGoal, lang, dict }: ActivityHeatmapProps) {
   const [hoveredInfo, setHoveredInfo] = useState<string | null>(null);
+  const [selectedDs, setSelectedDs] = useState<string | null>(null);
+  const [selectedInfo, setSelectedInfo] = useState<string | null>(null);
 
   const weeks = useMemo(() => {
     if (!fullTimeline.length) return [];
@@ -52,7 +54,7 @@ export function ActivityHeatmap({ fullTimeline, dailyGoal, lang, dict }: Activit
         <div>
           <h2 className="text-base font-bold text-slate-900">{dict.heatmapTitle}</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            {hoveredInfo || dict.heatmapSub}
+            {hoveredInfo || selectedInfo || dict.heatmapTapHint}
           </p>
         </div>
         <div className="flex items-center gap-1.5 text-xs text-slate-500 shrink-0">
@@ -109,12 +111,27 @@ export function ActivityHeatmap({ fullTimeline, dailyGoal, lang, dict }: Activit
                         Math.round(ratio * 100)
                       );
 
+                      const isSelected = selectedDs === cell.ds;
+
                       return (
-                        <div
+                        <button
                           key={cell.ds}
+                          type="button"
                           title={tooltip}
+                          aria-label={tooltip}
                           onMouseEnter={() => setHoveredInfo(tooltip)}
-                          className={`heatmap-cell w-4 h-4 rounded-xs ${colorClass} cursor-pointer`}
+                          onClick={() => {
+                            if (isSelected) {
+                              setSelectedDs(null);
+                              setSelectedInfo(null);
+                            } else {
+                              setSelectedDs(cell.ds);
+                              setSelectedInfo(tooltip);
+                            }
+                          }}
+                          className={`heatmap-cell w-4 h-4 sm:w-4 sm:h-4 rounded-xs ${colorClass} cursor-pointer block ${
+                            isSelected ? 'ring-2 ring-slate-900 ring-offset-1' : ''
+                          }`}
                         />
                       );
                     })}

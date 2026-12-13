@@ -52,6 +52,11 @@ export interface TranslationDict {
   timerFocusGoalDoneLine: string;
   timerFocusSettingsBtn: string;
   timerFocusStartBtn: string;
+  timerFocusHeroRemaining: (remStr: string) => string;
+  timerFocusShortcutHint: string;
+  timerFocusSpaceHint: string;
+  timerInlineModeLink: string;
+  timerBackToFocusCardLink: string;
   timerModes: {
     countdown: string;
     countup: string;
@@ -91,6 +96,22 @@ export interface TranslationDict {
   projPreviewMilestonesLabel: string;
   projPreviewMilestoneLabel: (hours: string) => string;
   projPreviewMilestoneEta: (days: string, dateStr: string) => string;
+  projListTitle: string;
+  projEditTitle: string;
+  projDailyLabel: string;
+  projTotalLabel: string;
+  projPreset30m: string;
+  projPreset1h: string;
+  projPreset2h: string;
+  projPresetOther: string;
+  projSaveChangesBtn: string;
+  projDeleteLinkBtn: string;
+  projCardPerDay: (durStr: string) => string;
+  projCardLogged: (loggedH: string, targetH: string) => string;
+  projCardEtaShort: (mmYyyy: string) => string;
+  projForecastYearsTitle: (yrs: string, dateStr: string) => string;
+  projForecastLongTip: (altYrs: string) => string;
+  projBackToList: string;
   existingProjectsHeading: string;
   saveProjBtn: string;
   deleteProjBtn: string;
@@ -134,6 +155,7 @@ export interface TranslationDict {
   guideBtn: string;
   guideModalTitle: string;
   guideGithubLabel: string;
+  guideChangelogTitle: string;
   guideSections: {
     title: string;
     items: string[];
@@ -210,6 +232,7 @@ export interface TranslationDict {
   heatmapDays: string[];
   monthShort: (m: number) => string;
   heatmapTitle: string;
+  heatmapTapHint: string;
   heatmapSub: string;
   heatmapLess: string;
   heatmapMore: string;
@@ -236,6 +259,18 @@ export interface TranslationDict {
   toastParseErr: (msg: string) => string;
   toastReset: string;
   confirmResetAll: string;
+  navTabs: { today: string; journey: string; analytics: string };
+  journeyTitle: string;
+  analyticsTitle: string;
+  journeyGridCaption: (unitPerCell: string, startDate: string) => string;
+  journeyPctSummary: (pct: string, targetH: string) => string;
+  milestoneReachedLabel: string;
+  milestoneLeftLabel: (hrs: string) => string;
+  onboardingHoursSub: string;
+  onboardingPresets: string[];
+  onboardingCreateBtn: string;
+  onboardingHaveCodeBtn: string;
+  todaySummaryLine: (streak: number, last7Str: string, pctStr: string | null) => string;
   footer: string;
 }
 
@@ -298,6 +333,11 @@ export const I18N: Record<Language, TranslationDict> = {
     timerFocusGoalDoneLine: 'Bạn đã hoàn thành mục tiêu hôm nay!',
     timerFocusSettingsBtn: 'Thiết lập',
     timerFocusStartBtn: 'Bắt đầu',
+    timerFocusHeroRemaining: (remStr) => `Còn ${remStr} cho mục tiêu hôm nay`,
+    timerFocusShortcutHint: 'Nhấn phím F để vào Focus',
+    timerFocusSpaceHint: 'Nhấn Space để bắt đầu / dừng · Esc để thoát',
+    timerInlineModeLink: 'Đếm giờ tại đây, không vào Focus',
+    timerBackToFocusCardLink: 'Thu gọn về nút Focus',
     timerModes: {
       countdown: 'Count Down',
       countup: 'Count Up',
@@ -344,6 +384,23 @@ export const I18N: Record<Language, TranslationDict> = {
     projPreviewMilestonesLabel: 'Các cột mốc dự kiến:',
     projPreviewMilestoneLabel: (hours) => `${hours} giờ đầu tiên`,
     projPreviewMilestoneEta: (days, dateStr) => `~${days} ngày (${dateStr})`,
+    projListTitle: 'Project',
+    projEditTitle: 'Sửa project',
+    projDailyLabel: 'Mỗi ngày',
+    projTotalLabel: 'Tổng mục tiêu',
+    projPreset30m: '30 phút',
+    projPreset1h: '1 giờ',
+    projPreset2h: '2 giờ',
+    projPresetOther: 'Khác',
+    projSaveChangesBtn: 'Lưu thay đổi',
+    projDeleteLinkBtn: 'Xóa project...',
+    projCardPerDay: (durStr) => `${durStr} mỗi ngày`,
+    projCardLogged: (loggedH, targetH) => `Đã tập ${loggedH}/${targetH}g`,
+    projCardEtaShort: (mmYyyy) => `Đích ${mmYyyy}`,
+    projForecastYearsTitle: (yrs, dateStr) => `Khoảng ${yrs} năm nữa (${dateStr})`,
+    projForecastLongTip: (altYrs) =>
+      `Nếu tập mỗi ngày. Chọn 1.000g thì còn khoảng ${altYrs} năm.`,
+    projBackToList: 'Danh sách',
     existingProjectsHeading: 'Danh sách Project hiện có',
     saveProjBtn: 'Lưu',
     deleteProjBtn: 'Xóa',
@@ -391,6 +448,7 @@ export const I18N: Record<Language, TranslationDict> = {
     guideBtn: 'Hướng dẫn',
     guideModalTitle: 'Hướng dẫn sử dụng',
     guideGithubLabel: 'Xem mã nguồn & hướng dẫn đầy đủ trên GitHub',
+    guideChangelogTitle: '5. Lịch sử cập nhật',
     guideSections: [
       {
         title: '1. Cài app vào điện thoại (dùng được cả khi Offline)',
@@ -511,6 +569,7 @@ export const I18N: Record<Language, TranslationDict> = {
     heatmapDays: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
     monthShort: (m) => `T${m}`,
     heatmapTitle: 'Lịch nhiệt hoạt động (Activity Heatmap)',
+    heatmapTapHint: 'Chạm hoặc rê vào một ô để xem chi tiết ngày đó',
     heatmapSub: 'Rê chuột vào từng ô để xem chi tiết ngày và % mục tiêu',
     heatmapLess: 'Ít',
     heatmapMore: 'Đạt/Vượt mục tiêu',
@@ -543,6 +602,19 @@ export const I18N: Record<Language, TranslationDict> = {
     toastReset: 'Đã xóa toàn bộ dữ liệu. Sẵn sàng bắt đầu mới!',
     confirmResetAll:
       'Xóa toàn bộ dữ liệu hiện tại để bắt đầu lại từ đầu? Hãy sao lưu (Export JSON hoặc Copy mã đồng bộ) trước nếu cần.',
+    navTabs: { today: 'Hôm nay', journey: 'Hành trình', analytics: 'Phân tích' },
+    journeyTitle: 'Hành trình',
+    analyticsTitle: 'Phân tích',
+    journeyGridCaption: (unitPerCell, startDate) => `Mỗi ô là ${unitPerCell} giờ · Bắt đầu ${startDate}`,
+    journeyPctSummary: (pct, targetH) => `${pct}% của ${targetH} giờ`,
+    milestoneReachedLabel: 'Đã đạt',
+    milestoneLeftLabel: (hrs) => `Còn ${hrs} giờ`,
+    onboardingHoursSub: 'giờ mỗi tuần. Bạn muốn dành chúng cho việc gì?',
+    onboardingPresets: ['Tiếng Đức', 'Yoga', 'Đọc sách', 'Nhạc cụ', 'Lập trình'],
+    onboardingCreateBtn: 'Tạo project đầu tiên',
+    onboardingHaveCodeBtn: 'Tôi đã có mã đồng bộ',
+    todaySummaryLine: (streak, last7Str, pctStr) =>
+      `Chuỗi ${streak} ngày · 7 ngày qua ${last7Str}${pctStr ? ` (${pctStr})` : ''}`,
     footer: '10,000 Hours Interactive Dashboard · Lưu trữ cục bộ trên trình duyệt của bạn',
   },
 
@@ -605,6 +677,11 @@ export const I18N: Record<Language, TranslationDict> = {
     timerFocusGoalDoneLine: "Today's daily goal is complete!",
     timerFocusSettingsBtn: 'Settings',
     timerFocusStartBtn: 'Start',
+    timerFocusHeroRemaining: (remStr) => `${remStr} left for today's goal`,
+    timerFocusShortcutHint: 'Press F to enter Focus',
+    timerFocusSpaceHint: 'Press Space to start / stop · Esc to exit',
+    timerInlineModeLink: 'Use inline timer without Focus',
+    timerBackToFocusCardLink: 'Back to Focus button',
     timerModes: {
       countdown: 'Count Down',
       countup: 'Count Up',
@@ -652,6 +729,23 @@ export const I18N: Record<Language, TranslationDict> = {
     projPreviewMilestonesLabel: 'Estimated milestones:',
     projPreviewMilestoneLabel: (hours) => `First ${hours} hrs`,
     projPreviewMilestoneEta: (days, dateStr) => `~${days}d (${dateStr})`,
+    projListTitle: 'Projects',
+    projEditTitle: 'Edit project',
+    projDailyLabel: 'Daily',
+    projTotalLabel: 'Total goal',
+    projPreset30m: '30 min',
+    projPreset1h: '1 hr',
+    projPreset2h: '2 hrs',
+    projPresetOther: 'Other',
+    projSaveChangesBtn: 'Save changes',
+    projDeleteLinkBtn: 'Delete project...',
+    projCardPerDay: (durStr) => `${durStr}/day`,
+    projCardLogged: (loggedH, targetH) => `${loggedH}/${targetH}h logged`,
+    projCardEtaShort: (mmYyyy) => `Est. ${mmYyyy}`,
+    projForecastYearsTitle: (yrs, dateStr) => `About ${yrs} years left (${dateStr})`,
+    projForecastLongTip: (altYrs) =>
+      `At daily pace. Choosing 1,000h takes about ${altYrs} years.`,
+    projBackToList: 'Back',
     existingProjectsHeading: 'Existing Projects',
     saveProjBtn: 'Save',
     deleteProjBtn: 'Delete',
@@ -699,6 +793,7 @@ export const I18N: Record<Language, TranslationDict> = {
     guideBtn: 'User Guide',
     guideModalTitle: 'User Guide',
     guideGithubLabel: 'View full documentation & source on GitHub',
+    guideChangelogTitle: '5. Release Updates',
     guideSections: [
       {
         title: '1. Install on your phone (works offline)',
@@ -820,6 +915,7 @@ export const I18N: Record<Language, TranslationDict> = {
     monthShort: (m) =>
       ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1],
     heatmapTitle: 'Activity Heatmap',
+    heatmapTapHint: 'Tap or hover any square to inspect that day',
     heatmapSub: 'Hover over any square to see date details and goal %',
     heatmapLess: 'Less',
     heatmapMore: 'Goal met/exceeded',
@@ -852,6 +948,20 @@ export const I18N: Record<Language, TranslationDict> = {
     toastReset: 'All data cleared. Ready for a fresh start!',
     confirmResetAll:
       'Delete all current projects and records to start fresh? Back up via Export JSON or Sync Code first if needed.',
+    navTabs: { today: 'Today', journey: 'Journey', analytics: 'Analytics' },
+    journeyTitle: 'Journey',
+    analyticsTitle: 'Analytics',
+    journeyGridCaption: (unitPerCell, startDate) =>
+      `Each square = ${unitPerCell} hrs · Started ${startDate}`,
+    journeyPctSummary: (pct, targetH) => `${pct}% of ${targetH} hours`,
+    milestoneReachedLabel: 'Reached',
+    milestoneLeftLabel: (hrs) => `${hrs} hrs left`,
+    onboardingHoursSub: 'hours every week. What do you want to spend them on?',
+    onboardingPresets: ['Deutsch', 'Yoga', 'Reading', 'Music', 'Coding'],
+    onboardingCreateBtn: 'Create your first project',
+    onboardingHaveCodeBtn: 'I already have a sync code',
+    todaySummaryLine: (streak, last7Str, pctStr) =>
+      `${streak}-day streak · Last 7d ${last7Str}${pctStr ? ` (${pctStr})` : ''}`,
     footer: '10,000 Hours Interactive Dashboard · Stored locally in your browser',
   },
 
@@ -914,6 +1024,11 @@ export const I18N: Record<Language, TranslationDict> = {
     timerFocusGoalDoneLine: 'Heutiges Tagesziel erreicht!',
     timerFocusSettingsBtn: 'Einstellungen',
     timerFocusStartBtn: 'Starten',
+    timerFocusHeroRemaining: (remStr) => `Noch ${remStr} bis zum Tagesziel`,
+    timerFocusShortcutHint: 'Drücke F für Fokus',
+    timerFocusSpaceHint: 'Leertaste für Start / Stopp · Esc zum Beenden',
+    timerInlineModeLink: 'Timer hier nutzen, ohne Fokus',
+    timerBackToFocusCardLink: 'Zurück zur Fokus-Taste',
     timerModes: {
       countdown: 'Count Down',
       countup: 'Count Up',
@@ -961,6 +1076,23 @@ export const I18N: Record<Language, TranslationDict> = {
     projPreviewMilestonesLabel: 'Geschätzte Meilensteine:',
     projPreviewMilestoneLabel: (hours) => `Erste ${hours} Std.`,
     projPreviewMilestoneEta: (days, dateStr) => `~${days} T. (${dateStr})`,
+    projListTitle: 'Projekte',
+    projEditTitle: 'Projekt bearbeiten',
+    projDailyLabel: 'Täglich',
+    projTotalLabel: 'Gesamtziel',
+    projPreset30m: '30 Min.',
+    projPreset1h: '1 Std.',
+    projPreset2h: '2 Std.',
+    projPresetOther: 'Andere',
+    projSaveChangesBtn: 'Änderungen speichern',
+    projDeleteLinkBtn: 'Projekt löschen...',
+    projCardPerDay: (durStr) => `${durStr}/Tag`,
+    projCardLogged: (loggedH, targetH) => `${loggedH}/${targetH} Std.`,
+    projCardEtaShort: (mmYyyy) => `Ziel ${mmYyyy}`,
+    projForecastYearsTitle: (yrs, dateStr) => `Noch ca. ${yrs} Jahre (${dateStr})`,
+    projForecastLongTip: (altYrs) =>
+      `Bei täglichem Üben. Mit 1.000 Std. wären es ca. ${altYrs} Jahre.`,
+    projBackToList: 'Zurück',
     existingProjectsHeading: 'Vorhandene Projekte',
     saveProjBtn: 'Speichern',
     deleteProjBtn: 'Löschen',
@@ -1008,6 +1140,7 @@ export const I18N: Record<Language, TranslationDict> = {
     guideBtn: 'Anleitung',
     guideModalTitle: 'Bedienungsanleitung',
     guideGithubLabel: 'Vollständige Anleitung & Quellcode auf GitHub',
+    guideChangelogTitle: '5. Versionshinweise',
     guideSections: [
       {
         title: '1. Auf dem Handy installieren (auch offline nutzbar)',
@@ -1129,6 +1262,7 @@ export const I18N: Record<Language, TranslationDict> = {
     monthShort: (m) =>
       ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'][m - 1],
     heatmapTitle: 'Aktivitäts-Heatmap',
+    heatmapTapHint: 'Tippe oder fahre über ein Feld für Tagesdetails',
     heatmapSub: 'Fahre mit der Maus über ein Feld für Tagesdetails & Ziel-%',
     heatmapLess: 'Wenig',
     heatmapMore: 'Ziel erreicht',
@@ -1161,6 +1295,20 @@ export const I18N: Record<Language, TranslationDict> = {
     toastReset: 'Alle Daten gelöscht. Bereit für einen Neustart!',
     confirmResetAll:
       'Alle aktuellen Projekte und Einträge wirklich löschen? Erstelle vorher bei Bedarf ein JSON-Backup oder einen Sync-Code.',
+    navTabs: { today: 'Heute', journey: 'Reise', analytics: 'Analyse' },
+    journeyTitle: 'Reise',
+    analyticsTitle: 'Analyse',
+    journeyGridCaption: (unitPerCell, startDate) =>
+      `Jedes Feld = ${unitPerCell} Std. · Start ${startDate}`,
+    journeyPctSummary: (pct, targetH) => `${pct}% von ${targetH} Stunden`,
+    milestoneReachedLabel: 'Erreicht',
+    milestoneLeftLabel: (hrs) => `Noch ${hrs} Std.`,
+    onboardingHoursSub: 'Stunden pro Woche. Wofür möchtest du sie nutzen?',
+    onboardingPresets: ['Deutsch', 'Yoga', 'Lesen', 'Musik', 'Programmieren'],
+    onboardingCreateBtn: 'Erstes Projekt erstellen',
+    onboardingHaveCodeBtn: 'Ich habe bereits einen Sync-Code',
+    todaySummaryLine: (streak, last7Str, pctStr) =>
+      `${streak} Tage Serie · Letzte 7 T. ${last7Str}${pctStr ? ` (${pctStr})` : ''}`,
     footer: '10.000 Stunden Interaktives Dashboard · Lokal in deinem Browser gespeichert',
   },
 };

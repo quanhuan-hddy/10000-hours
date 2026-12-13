@@ -1,16 +1,19 @@
 import { useEffect } from 'react';
 import { BookOpen, ExternalLink, X } from 'lucide-react';
 import type { TranslationDict } from '../i18n/translations';
+import type { Language } from '../types/dashboard';
+import { APP_CHANGELOG, APP_VERSION } from '../version';
 
 interface UserGuideModalProps {
   isOpen: boolean;
+  lang: Language;
   dict: TranslationDict;
   onClose: () => void;
 }
 
 const GITHUB_URL = 'https://github.com/quanhuan-hddy/10000-hours';
 
-export function UserGuideModal({ isOpen, dict, onClose }: UserGuideModalProps) {
+export function UserGuideModal({ isOpen, lang, dict, onClose }: UserGuideModalProps) {
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -62,6 +65,22 @@ export function UserGuideModal({ isOpen, dict, onClose }: UserGuideModalProps) {
             </div>
           ))}
 
+          <div className="space-y-2">
+            <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+              {dict.guideChangelogTitle}
+            </h4>
+            <ul className="space-y-2 text-slate-600 leading-relaxed">
+              {APP_CHANGELOG.map((entry) => (
+                <li key={entry.version} className="text-xs sm:text-sm leading-relaxed">
+                  <span className="font-mono text-[11px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md mr-2">
+                    version {entry.version}
+                  </span>
+                  <span>{entry.summary[lang]}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <div className="pt-3 border-t border-slate-100">
             <a
               href={GITHUB_URL}
@@ -80,7 +99,10 @@ export function UserGuideModal({ isOpen, dict, onClose }: UserGuideModalProps) {
           </div>
         </div>
 
-        <div className="px-5 py-3 border-t border-slate-100 flex justify-end">
+        <div className="px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-3">
+          <span className="font-mono text-[11px] text-slate-400 select-all">
+            version {APP_VERSION}
+          </span>
           <button
             type="button"
             onClick={onClose}

@@ -78,7 +78,72 @@ export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTablePr
         </div>
       </div>
 
-      <div className="overflow-x-auto max-h-96">
+      {/* Mobile Card-Row List */}
+      <div className="sm:hidden divide-y divide-slate-100 max-h-96 overflow-y-auto">
+        {!rows.length ? (
+          <div className="px-4 py-8 text-center text-slate-400 text-xs">{dict.tableEmpty}</div>
+        ) : (
+          rows.map((item) => {
+            const avgPct = avgMinutes > 0 ? Math.round((item.minutes / avgMinutes) * 100) : 0;
+            const barPct = Math.min(100, avgPct);
+
+            let statusLabel = dict.statusBadge.low;
+            let statusColor = 'text-amber-700';
+            let avgBarColor = 'bg-amber-500';
+
+            if (item.minutes === 0) {
+              statusLabel = dict.statusBadge.rest;
+              statusColor = 'text-slate-400';
+              avgBarColor = 'bg-slate-300';
+            } else if (avgPct >= 100) {
+              statusLabel = dict.statusBadge.met;
+              statusColor = 'text-emerald-700';
+              avgBarColor = 'bg-emerald-600';
+            } else if (avgPct >= 70) {
+              statusLabel = dict.statusBadge.near;
+              statusColor = 'text-blue-700';
+              avgBarColor = 'bg-blue-600';
+            }
+
+            return (
+              <div key={item.dateStr} className="px-4 py-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
+                      {formatDisplayDate(item.dateStr, lang)}
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      {dict.weekdaysShort[item.date.getDay()]}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className={`text-[11px] font-semibold ${statusColor}`}>
+                      {statusLabel}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-slate-900 tabular-nums">
+                      {formatMinutesReadable(item.minutes, dict)}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full ${avgBarColor} rounded-full`}
+                      style={{ width: `${barPct}%` }}
+                    />
+                  </div>
+                  <span className="font-mono text-[10px] font-semibold text-slate-500 w-9 text-right tabular-nums">
+                    {avgPct}%
+                  </span>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden sm:block overflow-x-auto max-h-96">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-xs text-slate-500 sticky top-0 border-b border-slate-200">
             <tr>
