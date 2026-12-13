@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
 import type { TranslationDict } from '../i18n/translations';
 import type { Project } from '../types/dashboard';
 import { formatMinutesReadable } from '../utils/analytics';
+import { getProjectAccent } from '../utils/projectAccents';
 
 interface EditProjectsModalProps {
   isOpen: boolean;
@@ -14,13 +15,6 @@ interface EditProjectsModalProps {
   onUpdateProject: (id: string, name: string, dailyMins: number, totalHours: number) => void;
   onDeleteProject: (id: string) => void;
 }
-
-const PROJECT_STRIPE_COLORS = [
-  'bg-blue-600',
-  'bg-emerald-600',
-  'bg-amber-500',
-  'bg-red-500',
-] as const;
 
 const DAILY_PRESETS = [30, 60, 120] as const;
 const TOTAL_PRESETS = [100, 1000, 10000] as const;
@@ -149,16 +143,6 @@ export function EditProjectsModal({
       ? computeForecast(remainingMinutes, parsedDaily, dict.locale)
       : null;
 
-  const isLongHorizon =
-    activeForecast !== null &&
-    activeForecast.yearsNum > 15 &&
-    parsedTotalHours >= 10000;
-
-  const alt1000Forecast =
-    isLongHorizon && parsedDaily > 0
-      ? computeForecast(Math.max(0, 1000 * 60 - loggedMinutes), parsedDaily, dict.locale)
-      : null;
-
   const upcomingMilestones =
     parsedDaily > 0 && parsedTotalHours > 0
       ? dict.defaultMilestones
@@ -237,7 +221,7 @@ export function EditProjectsModal({
                 const pPct = pTargetHours > 0 ? Math.min(100, (pLoggedHours / pTargetHours) * 100) : 0;
                 const pForecast = computeForecast(pRemMins, pDaily, dict.locale);
                 const isSelected = selectedId === p.id;
-                const stripeColor = PROJECT_STRIPE_COLORS[idx % PROJECT_STRIPE_COLORS.length];
+                const stripeColor = getProjectAccent(idx).stripe;
 
                 return (
                   <button
@@ -286,15 +270,15 @@ export function EditProjectsModal({
             )}
           </div>
 
-          <div className="p-4 border-t border-slate-200/80 bg-white pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-4">
+          <div
+            className={`p-4 border-t border-slate-200/80 bg-white pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-4 ${
+              selectedId === 'new' ? 'md:hidden' : ''
+            }`}
+          >
             <button
               type="button"
               onClick={() => loadNewForm('')}
-              className={`w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-                selectedId === 'new'
-                  ? 'md:bg-slate-900 md:text-white bg-slate-900 text-white'
-                  : 'bg-slate-900 text-white hover:bg-slate-800 md:bg-white md:text-slate-800 md:border md:border-slate-200 md:hover:bg-slate-50'
-              }`}
+              className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors bg-slate-900 text-white hover:bg-slate-800 md:bg-white md:text-slate-800 md:border md:border-slate-200 md:hover:bg-slate-50"
             >
               <Plus className="w-4 h-4" />
               <span>{dict.addProjectHeading}</span>
@@ -434,8 +418,7 @@ export function EditProjectsModal({
                           : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                       }`}
                     >
-                      {hrs.toLocaleString(dict.locale)}
-                      {dict.unitHourShort}
+                      {hrs.toLocaleString(dict.locale)} {dict.unitHourWord}
                     </button>
                   );
                 })}
@@ -475,41 +458,27 @@ export function EditProjectsModal({
                 className={`rounded-xl border p-3.5 space-y-2.5 text-xs ${
                   remainingMinutes === 0
                     ? 'bg-emerald-50/70 border-emerald-200'
-                    : isLongHorizon
-                      ? 'bg-amber-50/80 border-amber-200/80'
-                      : 'bg-slate-50 border-slate-200'
+                    : 'bg-slate-50 border-slate-200'
                 }`}
               >
                 {remainingMinutes === 0 ? (
                   <div className="font-semibold text-emerald-800">{dict.forecastDone}</div>
                 ) : activeForecast ? (
-                  isLongHorizon && alt1000Forecast ? (
-                    <div className="space-y-1">
-                      <div className="font-bold text-slate-900">
-                        {dict.projForecastYearsTitle(
+                  <div className="font-bold text-slate-900">
+                    {selectedId === 'new'
+                      ? dict.projPreviewFinish(
+                          parsedTotalHours.toLocaleString(dict.locale),
+                          activeForecast.daysStr,
+                          activeForecast.yearsStr,
+                          activeForecast.dateStr
+                        )
+                      : dict.projPreviewRemaining(
+                          parsedTotalHours.toLocaleString(dict.locale),
+                          activeForecast.daysStr,
                           activeForecast.yearsStr,
                           activeForecast.dateStr
                         )}
-                      </div>
-                      <p className="text-[11px] text-amber-800 leading-relaxed">
-                        {dict.projForecastLongTip(alt1000Forecast.yearsStr)}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="font-semibold text-slate-800">
-                      {selectedId === 'new'
-                        ? dict.projPreviewFinish(
-                            activeForecast.daysStr,
-                            activeForecast.yearsStr,
-                            activeForecast.dateStr
-                          )
-                        : dict.projPreviewRemaining(
-                            activeForecast.daysStr,
-                            activeForecast.yearsStr,
-                            activeForecast.dateStr
-                          )}
-                    </div>
-                  )
+                  </div>
                 ) : null}
 
                 {upcomingMilestones.length > 0 && (

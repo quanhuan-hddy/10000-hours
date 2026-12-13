@@ -1,13 +1,13 @@
 # Tài liệu Mô tả Sản phẩm & Kiến trúc UI/UX — App **10k Uhr (10,000 Hours)**
 
-> Phiên bản tài liệu cập nhật theo bản nâng cấp UI/UX **`version 20261213-c7e4b19`**. Tài liệu mô tả đầy đủ triết lý, hệ thống thiết kế, kiến trúc 3 tab, các thành phần giao diện và luồng người dùng hiện tại trên mã nguồn để phục vụ bảo trì và các vòng tối ưu tiếp theo.
+> Phiên bản tài liệu cập nhật theo bản nâng cấp UI/UX **`version 20261213-f1d8e54`**. Tài liệu mô tả đầy đủ triết lý, hệ thống thiết kế, kiến trúc 3 tab, các thành phần giao diện và luồng người dùng hiện tại trên mã nguồn để phục vụ bảo trì và các vòng tối ưu tiếp theo.
 
 ---
 
 ## 1. Tổng quan sản phẩm (Product Overview)
 
 - **Tên ứng dụng:** 10k Uhr / Theo dõi tiến độ 10,000 Giờ (`10,000 Hours — Progress Dashboard`)
-- **Phiên bản hiện tại:** `version 20261213-c7e4b19` (quy ước `yyyymmdd-<short-hash>`, định nghĩa tập trung tại `src/version.ts`)
+- **Phiên bản hiện tại:** `version 20261213-f1d8e54` (quy ước `yyyymmdd-<short-hash>`, định nghĩa tập trung tại `src/version.ts`)
 - **URL live:** `https://10k-hours.ai.studio/`
 - **Repository:** `https://github.com/quanhuan-hddy/10000-hours`
 - **Thông điệp cốt lõi (Tagline):**
@@ -50,10 +50,10 @@
 - **Màu ngữ nghĩa (Semantic Accents):**
   - `emerald-600 / emerald-500` (`#10b981`): Vòng tròn tiến độ mục tiêu hôm nay quanh nút Focus, các ô đã hoàn thành trên lưới 100 ô, nút `Start / Bắt đầu`, trạng thái tích cực.
   - `blue-600 / blue-700`: Cột mốc tiếp theo trong `Hành trình`, hành động phụ trợ nổi bật, mức gần trung bình.
-  - `amber-500 / amber-700`: Gợi ý hôm nay (`GỢI Ý HÔM NAY`), ngọn lửa chuỗi ngày, pha nghỉ Pomodoro, cảnh báo nhẹ lộ trình dài hạn (> 15 năm), mức dưới trung bình.
+  - `amber-500 / amber-700`: Gợi ý hôm nay (`GỢI Ý HÔM NAY`), ngọn lửa chuỗi ngày, pha nghỉ Pomodoro, mức dưới trung bình.
   - `red-600 / red-700`: Dừng & Lưu bộ đếm (`Stop & Lưu`), xóa dữ liệu (`Reset Data` / `Xóa project...`).
-- **Màu nhận diện từng Project (theo thứ tự lặp vòng):**
-  - Vạch màu dọc `w-1` sát mép trái thẻ project (`blue-600` → `emerald-600` → `amber-500` → `red-500`).
+- **Màu nhận diện từng Project (10 màu riêng biệt trong `src/utils/projectAccents.ts`):**
+  - Vạch màu dọc `w-1` sát mép trái thẻ project theo thứ tự 10 màu (`blue` → `emerald` → `amber` → `red` → `violet` → `cyan` → `pink` → `indigo` → `teal` → `orange`).
   - **Tương phản Active vs. Idle rõ ràng:** Thẻ đang chọn có nền tint nhẹ (`bg-{color}-50`), viền đậm (`border-{color}-500`), `ring-1`, vạch trái `opacity-100`; thẻ chưa chọn dịu xuống (`bg-slate-50/90 text-slate-500`, vạch trái `opacity-45`) để nhận diện tức thì project đang bấm giờ.
 
 ### Kiểu chữ (Typography)
@@ -70,7 +70,7 @@
    - Hàng preset chọn nhanh 1 chạm (*Tiếng Đức*, *Yoga*, *Đọc sách*, *Nhạc cụ*, *Lập trình*) giúp mở thẳng form tạo Project đã điền sẵn tên.
    - Nút CTA chính **"Tạo project đầu tiên"** + liên kết phụ **"Tôi đã có mã đồng bộ"** (mở `SyncCodeModal`).
 2. **Desktop Left Sidebar (`>= 768px`) & Mobile Shell (`< 768px`):**
-   - **Sidebar trái (Desktop):** Logo `10K · 10k Uhr` + tagline 168 giờ/tuần hiển thị đầy đủ nhiều dòng → 3 tab điều hướng (`Hôm nay`, `Hành trình`, `Phân tích`) → Cụm công cụ đáy (`VIE | ENG | DEU`, nút `?` Hướng dẫn, menu dropdown `Dữ liệu` mở lên trên) → dòng `version 20261213-c7e4b19` chữ nhỏ mờ (`text-[10px] text-slate-400`).
+   - **Sidebar trái (Desktop):** Logo `10K · 10k Uhr` + tagline 168 giờ/tuần hiển thị đầy đủ nhiều dòng → 3 tab điều hướng (`Hôm nay`, `Hành trình`, `Phân tích`) → Cụm công cụ đáy (`VIE | ENG | DEU`, nút `?` Hướng dẫn, menu dropdown `Dữ liệu` mở lên trên) → dòng `version 20261213-f1d8e54` chữ nhỏ mờ (`text-[10px] text-slate-400`).
    - **Mobile Top Header & Fixed Bottom Nav:** Header dính trên cùng có logo, `VIE | ENG | DEU`, nút `?` và menu `Dữ liệu`; đáy màn hình cố định thanh 3 tab `Hôm nay | Hành trình | Phân tích` thuận tiện bấm một tay.
 3. **Thanh chọn Project 1 chạm (Project Quick-Selector Strip):**
    - Nằm ngay đầu vùng nội dung ở cả 3 tab (trừ màn hình Focus toàn màn hình).
@@ -135,10 +135,10 @@ Bố cục 2 cột trên Desktop (`lg:grid-cols-12`, trái 7 cột · phải 5 c
 
 ### E. Các Modal chức năng (4 Modals)
 1. **`EditProjectsModal.tsx` (Quản lý Project dạng Master-Detail / Bottom Sheet):**
-   - **Desktop (`>= md`):** Modal 2 cột (trái là danh sách project với vạch màu trái, tiến độ giờ và tháng đích; phải là form thêm/sửa chi tiết).
+   - **Desktop (`>= md`):** Modal 2 cột (trái là danh sách project với vạch màu trái, tiến độ giờ và tháng đích; phải là form thêm/sửa chi tiết). Khi đang mở form thêm mới (`selectedId === 'new'`), nút `+ Thêm Project mới` ở cột trái được ẩn trên desktop để tránh trùng lặp với nút `Thêm Project`.
    - **Mobile (`< md`):** Bottom Sheet 2 bước (Danh sách Project → Chạm chọn để vào form chỉnh sửa có nút quay lại *Danh sách*).
-   - **Form tối ưu nhập liệu:** Chọn nhanh preset **Mỗi ngày** (`30 phút` | `1 giờ` | `2 giờ` | `Khác`) và **Tổng mục tiêu** (`100g` | `1.000g` | `10.000g` | `Khác`) kèm hậu tố đơn vị đặt trong ô input.
-   - **Dự báo thông minh:** Hiện số năm & ngày hoàn thành dự kiến; tự đổi sang **gợi ý amber nhẹ nhàng** nếu lộ trình > 15 năm (ví dụ gợi ý cân nhắc mốc 1.000g); kèm xem trước 4 cột mốc dự kiến trung tính (`50 giờ đầu tiên...`).
+   - **Form tối ưu nhập liệu:** Chọn nhanh preset **Mỗi ngày** (`30 phút` | `1 giờ` | `2 giờ` | `Khác`) và **Tổng mục tiêu** (`100 giờ` | `1.000 giờ` | `10.000 giờ` | `Khác`) kèm hậu tố đơn vị đặt trong ô input.
+   - **Dự báo rõ ràng & trung tính:** Hiển thị đúng mục tiêu đã chọn (`Mục tiêu 10.000 giờ: ~X ngày (~Y năm · dự kiến ...)`), không chèn gợi ý đổi mục tiêu để người dùng tự quyết định, kèm xem trước 4 cột mốc dự kiến (`50 giờ đầu tiên...`).
    - Nút **`Xóa project...`** thu gọn thành liên kết đỏ an toàn ở đáy form (có xác nhận 2 bước).
 2. **`SyncCodeModal.tsx`:** Nén JSON bằng `gzip` + Base64url (`10KH1:...`) để Copy/Paste giữa các thiết bị.
 3. **`ShareCardModal.tsx`:** Tạo ảnh PNG `1080×1080` nền tối gồm logo `10K`, ngày, tên project, tổng giờ, dòng phụ, thanh `%`, 3 chỉ số đáy, link `10k-hours.ai.studio` + **QR code quét trực tiếp**. Hỗ trợ tải PNG, Web Share API và nhấn giữ ảnh trên iOS PWA.
@@ -155,9 +155,9 @@ Bố cục 2 cột trên Desktop (`lg:grid-cols-12`, trái 7 cột · phải 5 c
 
 ---
 
-## 6. Ghi chú hoàn thiện & Quy ước bảo trì (`version 20261213-c7e4b19`)
+## 6. Ghi chú hoàn thiện & Quy ước bảo trì (`version 20261213-f1d8e54`)
 
 - **Quy ước phiên bản (`src/version.ts`):**
-  - Định dạng chuẩn: `version yyyymmdd-<mã>` (ví dụ `version 20261213-c7e4b19`).
+  - Định dạng chuẩn: `version yyyymmdd-<mã>` (ví dụ `version 20261213-f1d8e54`).
   - Mỗi bản cập nhật cần cập nhật `APP_VERSION` và thêm 1 mục mô tả ngắn gọn (đủ 3 ngôn ngữ `vi`, `en`, `de`) vào đầu mảng `APP_CHANGELOG` để tự động đồng bộ giữa Sidebar Desktop và mục *Lịch sử cập nhật* trong `UserGuideModal`.
 - **Tính nhất quán đa ngôn ngữ:** Mọi thay đổi UI cần đối chiếu hiển thị bằng cả `VIE`, `ENG` và đặc biệt là `DEU` trên viewport mobile `360px` và desktop `1280px`.

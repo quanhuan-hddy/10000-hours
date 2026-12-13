@@ -62,33 +62,7 @@ import {
   getPendingMinutes,
   getSortedProjects,
 } from './utils/analytics';
-
-const PROJECT_ACCENTS = [
-  {
-    stripe: 'bg-blue-600',
-    activeCard: 'bg-blue-50 border-blue-500 text-slate-900 shadow-xs ring-1 ring-blue-500/20',
-    idleCard: 'bg-slate-50/90 border-slate-200 text-slate-500 hover:bg-white hover:text-slate-800',
-    hoursText: 'text-blue-700',
-  },
-  {
-    stripe: 'bg-emerald-600',
-    activeCard: 'bg-emerald-50 border-emerald-500 text-slate-900 shadow-xs ring-1 ring-emerald-500/20',
-    idleCard: 'bg-slate-50/90 border-slate-200 text-slate-500 hover:bg-white hover:text-slate-800',
-    hoursText: 'text-emerald-700',
-  },
-  {
-    stripe: 'bg-amber-500',
-    activeCard: 'bg-amber-50 border-amber-500 text-slate-900 shadow-xs ring-1 ring-amber-500/20',
-    idleCard: 'bg-slate-50/90 border-slate-200 text-slate-500 hover:bg-white hover:text-slate-800',
-    hoursText: 'text-amber-700',
-  },
-  {
-    stripe: 'bg-red-500',
-    activeCard: 'bg-red-50 border-red-500 text-slate-900 shadow-xs ring-1 ring-red-500/20',
-    idleCard: 'bg-slate-50/90 border-slate-200 text-slate-500 hover:bg-white hover:text-slate-800',
-    hoursText: 'text-red-700',
-  },
-] as const;
+import { getProjectAccent } from './utils/projectAccents';
 
 const isEditableTarget = (target: EventTarget | null): boolean => {
   if (!(target instanceof HTMLElement)) return false;
@@ -154,7 +128,7 @@ export default function App() {
     if (!runningProject) return undefined;
     const idx = sortedProjects.findIndex((p) => p.id === runningProject.id);
     if (idx < 0) return undefined;
-    return PROJECT_ACCENTS[idx % PROJECT_ACCENTS.length].hoursText;
+    return getProjectAccent(idx).hoursText;
   }, [runningProject, sortedProjects]);
 
   const elapsedSeconds = useMemo(() => {
@@ -1190,7 +1164,7 @@ export default function App() {
                   );
                   const isActive = activeProject?.id === p.id;
                   const isTimingThis = timerState.isRunning && timerState.projectId === p.id;
-                  const accent = PROJECT_ACCENTS[idx % PROJECT_ACCENTS.length];
+                  const accent = getProjectAccent(idx);
 
                   return (
                     <button

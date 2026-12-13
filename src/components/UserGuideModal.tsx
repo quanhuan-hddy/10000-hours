@@ -74,7 +74,7 @@ export function UserGuideModal({ isOpen, lang, dict, onClose }: UserGuideModalPr
                 <li key={entry.version} className="text-xs sm:text-sm leading-relaxed">
                   <span className="font-mono text-[11px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md mr-2">
                     version {entry.version}
-                  </span>
+                  </span>{' '}
                   <span>{entry.summary[lang]}</span>
                 </li>
               ))}

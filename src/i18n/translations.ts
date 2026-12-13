@@ -91,8 +91,8 @@ export interface TranslationDict {
   lblNewTotal: string;
   addProjSubmit: string;
   projPreviewTitle: string;
-  projPreviewFinish: (days: string, yrs: string, dateStr: string) => string;
-  projPreviewRemaining: (days: string, yrs: string, dateStr: string) => string;
+  projPreviewFinish: (targetH: string, days: string, yrs: string, dateStr: string) => string;
+  projPreviewRemaining: (targetH: string, days: string, yrs: string, dateStr: string) => string;
   projPreviewMilestonesLabel: string;
   projPreviewMilestoneLabel: (hours: string) => string;
   projPreviewMilestoneEta: (days: string, dateStr: string) => string;
@@ -377,10 +377,10 @@ export const I18N: Record<Language, TranslationDict> = {
     lblNewTotal: 'Tổng mục tiêu (giờ)',
     addProjSubmit: 'Thêm Project',
     projPreviewTitle: 'Dự báo tiến độ với mục tiêu này',
-    projPreviewFinish: (days, yrs, dateStr) =>
-      `Hoàn thành sau ~${days} ngày (~${yrs} năm · dự kiến ${dateStr})`,
-    projPreviewRemaining: (days, yrs, dateStr) =>
-      `Dự kiến còn ~${days} ngày (~${yrs} năm · ${dateStr})`,
+    projPreviewFinish: (targetH, days, yrs, dateStr) =>
+      `Mục tiêu ${targetH} giờ: ~${days} ngày (~${yrs} năm · dự kiến ${dateStr})`,
+    projPreviewRemaining: (targetH, days, yrs, dateStr) =>
+      `Đích ${targetH} giờ: còn ~${days} ngày (~${yrs} năm · ${dateStr})`,
     projPreviewMilestonesLabel: 'Các cột mốc dự kiến:',
     projPreviewMilestoneLabel: (hours) => `${hours} giờ đầu tiên`,
     projPreviewMilestoneEta: (days, dateStr) => `~${days} ngày (${dateStr})`,
@@ -395,11 +395,11 @@ export const I18N: Record<Language, TranslationDict> = {
     projSaveChangesBtn: 'Lưu thay đổi',
     projDeleteLinkBtn: 'Xóa project...',
     projCardPerDay: (durStr) => `${durStr} mỗi ngày`,
-    projCardLogged: (loggedH, targetH) => `Đã tập ${loggedH}/${targetH}g`,
+    projCardLogged: (loggedH, targetH) => `Đã tập ${loggedH}/${targetH} giờ`,
     projCardEtaShort: (mmYyyy) => `Đích ${mmYyyy}`,
     projForecastYearsTitle: (yrs, dateStr) => `Khoảng ${yrs} năm nữa (${dateStr})`,
     projForecastLongTip: (altYrs) =>
-      `Nếu tập mỗi ngày. Chọn 1.000g thì còn khoảng ${altYrs} năm.`,
+      `Gợi ý mục tiêu ngắn hơn: nếu chọn 1.000 giờ thay vì 10.000 giờ, bạn chỉ cần khoảng ${altYrs} năm.`,
     projBackToList: 'Danh sách',
     existingProjectsHeading: 'Danh sách Project hiện có',
     saveProjBtn: 'Lưu',
@@ -447,7 +447,7 @@ export const I18N: Record<Language, TranslationDict> = {
     shareSavedToast: 'Đã tạo ảnh kết quả!',
     guideBtn: 'Hướng dẫn',
     guideModalTitle: 'Hướng dẫn sử dụng',
-    guideGithubLabel: 'Xem mã nguồn & hướng dẫn đầy đủ trên GitHub',
+    guideGithubLabel: 'Xem mã nguồn mở & hướng dẫn đầy đủ trên Github.',
     guideChangelogTitle: '5. Lịch sử cập nhật',
     guideSections: [
       {
@@ -477,7 +477,7 @@ export const I18N: Record<Language, TranslationDict> = {
         title: '4. Sao lưu bằng file JSON & Lưu ý',
         items: [
           'Vào Dữ liệu → Export JSON để tải file dự phòng, hoặc Import JSON (có thể kéo-thả file vào trang trên máy tính).',
-          'Dữ liệu được lưu trực tiếp trên trình duyệt (localStorage) để bảo mật. Hãy sao lưu định kỳ trước khi xóa dữ liệu trình duyệt.',
+          'Dữ liệu được lưu trực tiếp trên trình duyệt (localStorage) để bảo mật & giữ sự riêng tư dữ liệu cho người dùng. Hãy sao lưu định kỳ trước khi xóa dữ liệu trình duyệt.',
         ],
       },
     ],
@@ -723,10 +723,10 @@ export const I18N: Record<Language, TranslationDict> = {
     lblNewTotal: 'Total Goal (hrs)',
     addProjSubmit: 'Add Project',
     projPreviewTitle: 'Estimated timeline at this pace',
-    projPreviewFinish: (days, yrs, dateStr) =>
-      `Finish in ~${days} days (~${yrs} yrs · est. ${dateStr})`,
-    projPreviewRemaining: (days, yrs, dateStr) =>
-      `Est. ~${days} days left (~${yrs} yrs · ${dateStr})`,
+    projPreviewFinish: (targetH, days, yrs, dateStr) =>
+      `${targetH} hrs goal: ~${days} days (~${yrs} yrs · est. ${dateStr})`,
+    projPreviewRemaining: (targetH, days, yrs, dateStr) =>
+      `${targetH} hrs goal: ~${days} days left (~${yrs} yrs · ${dateStr})`,
     projPreviewMilestonesLabel: 'Estimated milestones:',
     projPreviewMilestoneLabel: (hours) => `First ${hours} hrs`,
     projPreviewMilestoneEta: (days, dateStr) => `~${days}d (${dateStr})`,
@@ -741,11 +741,11 @@ export const I18N: Record<Language, TranslationDict> = {
     projSaveChangesBtn: 'Save changes',
     projDeleteLinkBtn: 'Delete project...',
     projCardPerDay: (durStr) => `${durStr}/day`,
-    projCardLogged: (loggedH, targetH) => `${loggedH}/${targetH}h logged`,
+    projCardLogged: (loggedH, targetH) => `${loggedH}/${targetH} hrs`,
     projCardEtaShort: (mmYyyy) => `Est. ${mmYyyy}`,
     projForecastYearsTitle: (yrs, dateStr) => `About ${yrs} years left (${dateStr})`,
     projForecastLongTip: (altYrs) =>
-      `At daily pace. Choosing 1,000h takes about ${altYrs} years.`,
+      `Shorter goal tip: choosing 1,000 hrs instead of 10,000 hrs takes about ${altYrs} years.`,
     projBackToList: 'Back',
     existingProjectsHeading: 'Existing Projects',
     saveProjBtn: 'Save',
@@ -793,7 +793,7 @@ export const I18N: Record<Language, TranslationDict> = {
     shareSavedToast: 'Result card saved!',
     guideBtn: 'User Guide',
     guideModalTitle: 'User Guide',
-    guideGithubLabel: 'View full documentation & source on GitHub',
+    guideGithubLabel: 'View open-source code & full guide on GitHub',
     guideChangelogTitle: '5. Release Updates',
     guideSections: [
       {
@@ -823,7 +823,7 @@ export const I18N: Record<Language, TranslationDict> = {
         title: '4. JSON Backup & Privacy',
         items: [
           'Use Data → Export JSON / Import JSON (or drag & drop a .json file onto the page on desktop).',
-          'All data is stored locally in your browser (localStorage). Back up periodically before clearing browser site data.',
+          'All data is stored locally in your browser (localStorage) to protect your privacy and keep data under your control. Back up periodically before clearing browser site data.',
         ],
       },
     ],
@@ -1070,10 +1070,10 @@ export const I18N: Record<Language, TranslationDict> = {
     lblNewTotal: 'Gesamtziel (Std.)',
     addProjSubmit: 'Projekt hinzufügen',
     projPreviewTitle: 'Geschätzter Zeitplan bei diesem Tempo',
-    projPreviewFinish: (days, yrs, dateStr) =>
-      `Ziel in ~${days} Tagen (~${yrs} Jahre · ca. ${dateStr})`,
-    projPreviewRemaining: (days, yrs, dateStr) =>
-      `Noch ca. ~${days} Tage (~${yrs} Jahre · ${dateStr})`,
+    projPreviewFinish: (targetH, days, yrs, dateStr) =>
+      `Ziel ${targetH} Std.: ~${days} Tage (~${yrs} Jahre · ca. ${dateStr})`,
+    projPreviewRemaining: (targetH, days, yrs, dateStr) =>
+      `Ziel ${targetH} Std.: noch ~${days} Tage (~${yrs} Jahre · ${dateStr})`,
     projPreviewMilestonesLabel: 'Geschätzte Meilensteine:',
     projPreviewMilestoneLabel: (hours) => `Erste ${hours} Std.`,
     projPreviewMilestoneEta: (days, dateStr) => `~${days} T. (${dateStr})`,
@@ -1092,7 +1092,7 @@ export const I18N: Record<Language, TranslationDict> = {
     projCardEtaShort: (mmYyyy) => `Ziel ${mmYyyy}`,
     projForecastYearsTitle: (yrs, dateStr) => `Noch ca. ${yrs} Jahre (${dateStr})`,
     projForecastLongTip: (altYrs) =>
-      `Bei täglichem Üben. Mit 1.000 Std. wären es ca. ${altYrs} Jahre.`,
+      `Tipp für ein kürzeres Ziel: 1.000 Std. statt 10.000 Std. dauern etwa ${altYrs} Jahre.`,
     projBackToList: 'Zurück',
     existingProjectsHeading: 'Vorhandene Projekte',
     saveProjBtn: 'Speichern',
@@ -1140,7 +1140,7 @@ export const I18N: Record<Language, TranslationDict> = {
     shareSavedToast: 'Ergebnisbild erstellt!',
     guideBtn: 'Anleitung',
     guideModalTitle: 'Bedienungsanleitung',
-    guideGithubLabel: 'Vollständige Anleitung & Quellcode auf GitHub',
+    guideGithubLabel: 'Open-Source-Code & vollständige Anleitung auf GitHub ansehen',
     guideChangelogTitle: '5. Versionshinweise',
     guideSections: [
       {
@@ -1170,7 +1170,7 @@ export const I18N: Record<Language, TranslationDict> = {
         title: '4. JSON-Backup & Datenschutz',
         items: [
           'Über Daten → JSON exportieren / importieren (am PC auch per Drag & Drop möglich).',
-          'Alle Daten werden lokal im Browser (localStorage) gespeichert. Erstelle regelmäßig ein Backup.',
+          'Alle Daten werden lokal in deinem Browser (localStorage) gespeichert, um deine Privatsphäre und Datenkontrolle zu schützen. Erstelle regelmäßig ein Backup.',
         ],
       },
     ],
