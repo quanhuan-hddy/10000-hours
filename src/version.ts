@@ -1,6 +1,6 @@
 import type { Language } from './types/dashboard';
 
-export const APP_VERSION = '20261213-f1d8e54';
+export const APP_VERSION = '20261215-7e2b91c';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 export const APP_CHANGELOG: ChangelogEntry[] = [
   {
     version: APP_VERSION,
+    summary: {
+      vi: 'Thêm tính năng Sửa giờ / Ghi bổ sung ngày làm việc khi quên bấm đồng hồ, và đồng bộ hiển thị thời lượng theo dạng Xg Yp.',
+      en: 'Added Edit / Log Time by date when forgetting to start the timer, and unified duration formatting to Xh Ym.',
+      de: 'Nachträgliches Bearbeiten/Erfassen von Tageszeiten ergänzt und Zeitangaben einheitlich auf XStd. YMin. umgestellt.',
+    },
+  },
+  {
+    version: '20261213-f1d8e54',
     summary: {
       vi: 'Nâng cấp toàn diện UI/UX: bố cục 3 tab (Hôm nay · Hành trình · Phân tích), nút tròn Focus trung tâm kèm phím tắt F/Space, lưới 100 ngày tập trung, quản lý Project dạng 2 cột / bottom sheet với 10 màu riêng biệt, tối ưu cảm ứng iOS & Android.',
       en: 'Major UI/UX upgrade: 3-tab layout (Today · Journey · Analytics), circular Focus hero CTA with F/Space shortcuts, 100-day focus grid, 2-column / bottom-sheet Project Manager with 10 distinct colors, and touch-friendly iOS & Android ergonomics.',

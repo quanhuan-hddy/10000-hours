@@ -1,17 +1,24 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Pencil, Plus, Search } from 'lucide-react';
 import type { TranslationDict } from '../i18n/translations';
 import type { Language, TableStatusFilter, TimelineDay } from '../types/dashboard';
-import { formatDisplayDate, formatMinutesReadable } from '../utils/analytics';
+import { formatDateStr, formatDisplayDate, formatMinutesReadable } from '../utils/analytics';
 
 interface RecordsTableProps {
   filtered: TimelineDay[];
   dailyGoal: number;
   lang: Language;
   dict: TranslationDict;
+  onEditDate?: (dateStr: string) => void;
 }
 
-export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTableProps) {
+export function RecordsTable({
+  filtered,
+  dailyGoal,
+  lang,
+  dict,
+  onEditDate,
+}: RecordsTableProps) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<TableStatusFilter>('all');
 
@@ -21,10 +28,7 @@ export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTablePr
     return total / filtered.length;
   }, [filtered]);
 
-  const avgHoursStr = (avgMinutes / 60).toLocaleString(dict.locale, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
+  const avgFormattedStr = formatMinutesReadable(avgMinutes, dict);
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -75,6 +79,17 @@ export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTablePr
               </option>
             ))}
           </select>
+
+          {onEditDate && (
+            <button
+              type="button"
+              onClick={() => onEditDate(formatDateStr(new Date()))}
+              className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>{dict.addLogBtn}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -123,6 +138,17 @@ export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTablePr
                     <span className="font-mono text-xs font-bold text-slate-900 tabular-nums">
                       {formatMinutesReadable(item.minutes, dict)}
                     </span>
+                    {onEditDate && (
+                      <button
+                        type="button"
+                        onClick={() => onEditDate(item.dateStr)}
+                        aria-label={dict.editLogBtn}
+                        title={dict.editLogBtn}
+                        className="p-1.5 -mr-1 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -151,7 +177,7 @@ export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTablePr
               <th className="px-5 py-3 font-semibold whitespace-nowrap">{dict.thDay}</th>
               <th className="px-5 py-3 font-semibold whitespace-nowrap">{dict.thDuration}</th>
               <th className="px-5 py-3 font-semibold w-1/3 whitespace-nowrap">
-                {avgMinutes > 0 ? dict.thProgressWithAvg(avgHoursStr) : dict.thProgress}
+                {avgMinutes > 0 ? dict.thProgressWithAvg(avgFormattedStr) : dict.thProgress}
               </th>
               <th className="px-5 py-3 font-semibold text-right whitespace-nowrap">
                 {dict.thStatus}
@@ -217,9 +243,22 @@ export function RecordsTable({ filtered, dailyGoal, lang, dict }: RecordsTablePr
                       </div>
                     </td>
                     <td className="px-5 py-3 text-right whitespace-nowrap">
-                      <span className={`text-xs font-semibold ${statusColor}`}>
-                        {statusLabel}
-                      </span>
+                      <div className="inline-flex items-center justify-end gap-2">
+                        <span className={`text-xs font-semibold ${statusColor}`}>
+                          {statusLabel}
+                        </span>
+                        {onEditDate && (
+                          <button
+                            type="button"
+                            onClick={() => onEditDate(item.dateStr)}
+                            aria-label={dict.editLogBtn}
+                            title={dict.editLogBtn}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

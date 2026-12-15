@@ -102,6 +102,9 @@ export function MasterProgressBanner({
   }
 
   const totalMins = fullTimeline.reduce((s, d) => s + d.minutes, 0);
+  const roundedTotalMins = Math.round(totalMins);
+  const wholeHours = Math.floor(roundedTotalMins / 60);
+  const remMins = roundedTotalMins % 60;
   const totalHours = totalMins / 60;
   const targetHours = targetTotalMinutes > 0 ? targetTotalMinutes / 60 : 10000;
   const pct = targetTotalMinutes > 0 ? Math.min(100, (totalMins / targetTotalMinutes) * 100) : 0;
@@ -144,13 +147,19 @@ export function MasterProgressBanner({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="font-mono text-4xl sm:text-5xl font-bold tracking-tight text-white tabular-nums">
-            {totalHours.toLocaleString(dict.locale, {
-              minimumFractionDigits: 1,
-              maximumFractionDigits: 1,
-            })}
-            <span className="text-2xl sm:text-3xl text-slate-300 font-semibold ml-1">
+            {wholeHours.toLocaleString(dict.locale)}
+            <span className="text-2xl sm:text-3xl text-slate-300 font-semibold ml-0.5">
               {dict.unitHourShort}
             </span>
+            {remMins > 0 && (
+              <>
+                {' '}
+                {remMins}
+                <span className="text-2xl sm:text-3xl text-slate-300 font-semibold ml-0.5">
+                  {dict.unitMinShort}
+                </span>
+              </>
+            )}
           </div>
           <p className="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
             <span className="font-semibold text-emerald-300">

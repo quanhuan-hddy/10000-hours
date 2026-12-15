@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { ActivityHeatmap } from './components/ActivityHeatmap';
 import { ChartsSection } from './components/ChartsSection';
+import { EditDailyLogModal } from './components/EditDailyLogModal';
 import { EditProjectsModal } from './components/EditProjectsModal';
 import { LiveTimerBar } from './components/LiveTimerBar';
 import { MasterProgressBanner } from './components/MasterProgressBanner';
@@ -79,6 +80,7 @@ export default function App() {
   const [fillMissingDays, setFillMissingDays] = useState(true);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editModalInitialName, setEditModalInitialName] = useState('');
+  const [editLogTargetDate, setEditLogTargetDate] = useState<string | null>(null);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
@@ -182,7 +184,8 @@ export default function App() {
         !isEditModalOpen &&
         !isSyncModalOpen &&
         !isShareModalOpen &&
-        !isGuideModalOpen
+        !isGuideModalOpen &&
+        editLogTargetDate === null
       ) {
         e.preventDefault();
         if (document.activeElement instanceof HTMLButtonElement) {
@@ -196,7 +199,14 @@ export default function App() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isFocusMode, isEditModalOpen, isSyncModalOpen, isShareModalOpen, isGuideModalOpen]);
+  }, [
+    isFocusMode,
+    isEditModalOpen,
+    isSyncModalOpen,
+    isShareModalOpen,
+    isGuideModalOpen,
+    editLogTargetDate,
+  ]);
 
   // Desktop shortcut: press F on Today tab to enter Focus Mode
   useEffect(() => {
@@ -208,6 +218,7 @@ export default function App() {
       isSyncModalOpen ||
       isShareModalOpen ||
       isGuideModalOpen ||
+      editLogTargetDate !== null ||
       isDataMenuOpen
     ) {
       return;
@@ -235,6 +246,7 @@ export default function App() {
     isSyncModalOpen,
     isShareModalOpen,
     isGuideModalOpen,
+    editLogTargetDate,
     isDataMenuOpen,
   ]);
 
@@ -300,6 +312,45 @@ export default function App() {
       return targetProj;
     },
     [appData]
+  );
+
+  const handleSaveDailyLog = useCallback(
+    (projectId: string, dateStr: string, totalMinutes: number) => {
+      const targetProj = appData.projects.find((p) => p.id === projectId);
+      if (!targetProj) return;
+      const clampedMins = Math.max(0, Math.min(1440, Math.round(totalMinutes)));
+      const nextData: BackupData = {
+        ...appData,
+        projects: appData.projects.map((p) => {
+          if (p.id !== projectId) return p;
+          const nextRecords = { ...(p.dailyRecords || {}) };
+          if (clampedMins > 0) {
+            nextRecords[dateStr] = clampedMins;
+          } else {
+            delete nextRecords[dateStr];
+          }
+          return {
+            ...p,
+            dailyRecords: nextRecords,
+          };
+        }),
+      };
+      const persisted = persistAppData(nextData);
+      setAppData(persisted);
+      const displayDate = formatDisplayDate(dateStr, lang);
+      if (clampedMins > 0) {
+        showToast(
+          dict.editLogSavedToast(
+            formatMinutesReadable(clampedMins, dict),
+            targetProj.name,
+            displayDate
+          )
+        );
+      } else {
+        showToast(dict.editLogClearedToast(targetProj.name, displayDate));
+      }
+    },
+    [appData, dict, lang, showToast]
   );
 
   // Sync browser tab title with running timer or localized page title
@@ -1193,11 +1244,7 @@ export default function App() {
                           isActive ? accent.hoursText : 'text-slate-400'
                         }`}
                       >
-                        {(totalMins / 60).toLocaleString(dict.locale, {
-                          minimumFractionDigits: 1,
-                          maximumFractionDigits: 1,
-                        })}
-                        {dict.unitHourShort}
+                        {formatMinutesReadable(totalMins, dict)}
                       </span>
                       {p.isArchived && (
                         <span className="text-[11px] opacity-75">{dict.archivedTag}</span>
@@ -1242,15 +1289,12 @@ export default function App() {
                       onDiscard={() => handleDiscardTimer(false)}
                     />
 
-                    {/* Compact Weekly Summary Line on Mobile */}
+                    {/* Compact Daily Summary Line on Mobile */}
                     {activeProject && (
                       <p className="lg:hidden text-center text-xs text-slate-500 tabular-nums pt-0.5">
                         {dict.todaySummaryLine(
                           kpiStats.streaks.current,
-                          formatMinutesReadable(kpiStats.sumLast7, dict),
-                          kpiStats.trendDiffPct !== null
-                            ? `${kpiStats.trendDiffPct >= 0 ? '+' : ''}${kpiStats.trendDiffPct.toFixed(0)}%`
-                            : null
+                          formatMinutesReadable(kpiStats.avgAll, dict)
                         )}
                       </p>
                     )}
@@ -1292,8 +1336,18 @@ export default function App() {
                           </div>
 
                           <div className="space-y-0.5 min-w-0 flex-1">
-                            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                              {dict.todayGoalHeading}
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                {dict.todayGoalHeading}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setEditLogTargetDate(todayStr)}
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-900 px-2 py-0.5 rounded-md hover:bg-slate-100 transition-colors shrink-0"
+                              >
+                                <Pencil className="w-3 h-3" />
+                                <span>{dict.editLogBtn}</span>
+                              </button>
                             </div>
                             <div className="text-base sm:text-lg font-bold text-slate-900">
                               {todayRemainingMins > 0
@@ -1595,6 +1649,7 @@ export default function App() {
                         dailyGoal={dailyGoal}
                         lang={lang}
                         dict={dict}
+                        onEditDate={(ds) => setEditLogTargetDate(ds)}
                       />
                     )}
                   </section>
@@ -1667,6 +1722,17 @@ export default function App() {
         dict={dict}
         onClose={() => setIsShareModalOpen(false)}
         onNotify={(msg) => showToast(msg)}
+      />
+
+      {/* Edit Daily Log Modal */}
+      <EditDailyLogModal
+        isOpen={editLogTargetDate !== null}
+        project={activeProject}
+        initialDateStr={editLogTargetDate || todayStr}
+        lang={lang}
+        dict={dict}
+        onClose={() => setEditLogTargetDate(null)}
+        onSave={handleSaveDailyLog}
       />
 
       {/* User Guide Modal */}

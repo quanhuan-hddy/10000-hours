@@ -160,6 +160,15 @@ export interface TranslationDict {
     title: string;
     items: string[];
   }[];
+  editLogBtn: string;
+  addLogBtn: string;
+  editLogModalTitle: string;
+  editLogDateLabel: string;
+  editLogDurationLabel: string;
+  editLogQuickAddLabel: string;
+  editLogClearDayBtn: string;
+  editLogSavedToast: (durStr: string, name: string, dt: string) => string;
+  editLogClearedToast: (name: string, dt: string) => string;
   todayGoalHeading: string;
   todayGoalRemaining: (remStr: string, goalStr: string) => string;
   todayGoalMet: (goalStr: string) => string;
@@ -245,7 +254,7 @@ export interface TranslationDict {
   thDay: string;
   thDuration: string;
   thProgress: string;
-  thProgressWithAvg: (avgHrs: string) => string;
+  thProgressWithAvg: (avgStr: string) => string;
   thStatus: string;
   tableEmpty: string;
   statusBadge: {
@@ -270,7 +279,7 @@ export interface TranslationDict {
   onboardingPresets: string[];
   onboardingCreateBtn: string;
   onboardingHaveCodeBtn: string;
-  todaySummaryLine: (streak: number, last7Str: string, pctStr: string | null) => string;
+  todaySummaryLine: (streak: number, avgStr: string) => string;
   footer: string;
 }
 
@@ -481,6 +490,15 @@ export const I18N: Record<Language, TranslationDict> = {
         ],
       },
     ],
+    editLogBtn: 'Sửa giờ',
+    addLogBtn: 'Ghi bổ sung',
+    editLogModalTitle: 'Chỉnh sửa giờ đã làm',
+    editLogDateLabel: 'Ngày',
+    editLogDurationLabel: 'Tổng thời lượng trong ngày',
+    editLogQuickAddLabel: 'Cộng nhanh',
+    editLogClearDayBtn: 'Đặt về 0',
+    editLogSavedToast: (durStr, name, dt) => `Đã cập nhật ${durStr} cho "${name}" (${dt})!`,
+    editLogClearedToast: (name, dt) => `Đã xóa giờ ghi nhận của "${name}" ngày ${dt}.`,
     todayGoalHeading: 'MỤC TIÊU HÔM NAY',
     todayGoalRemaining: (remStr) => `${remStr}.`,
     todayGoalMet: (goalStr) => `Đã hoàn thành mục tiêu ${goalStr} hôm nay!`,
@@ -587,7 +605,7 @@ export const I18N: Record<Language, TranslationDict> = {
     thDay: 'Thứ',
     thDuration: 'Thời lượng',
     thProgress: 'So với TB /ngày',
-    thProgressWithAvg: (avgHrs) => `So với TB /ngày (${avgHrs} giờ)`,
+    thProgressWithAvg: (avgStr) => `So với TB /ngày (${avgStr})`,
     thStatus: 'Trạng thái',
     tableEmpty: 'Không có dữ liệu phù hợp bộ lọc.',
     statusBadge: {
@@ -614,8 +632,8 @@ export const I18N: Record<Language, TranslationDict> = {
     onboardingPresets: ['Tiếng Đức', 'Yoga', 'Đọc sách', 'Nhạc cụ', 'Lập trình'],
     onboardingCreateBtn: 'Tạo project đầu tiên',
     onboardingHaveCodeBtn: 'Tôi đã có mã đồng bộ',
-    todaySummaryLine: (streak, last7Str, pctStr) =>
-      `Chuỗi ${streak} ngày · 7 ngày qua ${last7Str}${pctStr ? ` (${pctStr})` : ''}`,
+    todaySummaryLine: (streak, avgStr) =>
+      `Chuỗi ${streak} ngày · Trung bình mỗi ngày ${avgStr}`,
     footer: '10,000 Hours Interactive Dashboard · Lưu trữ cục bộ trên trình duyệt của bạn',
   },
 
@@ -827,6 +845,15 @@ export const I18N: Record<Language, TranslationDict> = {
         ],
       },
     ],
+    editLogBtn: 'Edit time',
+    addLogBtn: 'Log time',
+    editLogModalTitle: 'Edit Logged Time',
+    editLogDateLabel: 'Date',
+    editLogDurationLabel: 'Total duration for this day',
+    editLogQuickAddLabel: 'Quick add',
+    editLogClearDayBtn: 'Set to 0',
+    editLogSavedToast: (durStr, name, dt) => `Updated "${name}" to ${durStr} on ${dt}!`,
+    editLogClearedToast: (name, dt) => `Cleared logged time for "${name}" on ${dt}.`,
     todayGoalHeading: "TODAY'S GOAL",
     todayGoalRemaining: (remStr) => `${remStr} left.`,
     todayGoalMet: (goalStr) => `Today's ${goalStr} goal completed!`,
@@ -934,7 +961,7 @@ export const I18N: Record<Language, TranslationDict> = {
     thDay: 'Day',
     thDuration: 'Duration',
     thProgress: 'Vs. Daily Avg',
-    thProgressWithAvg: (avgHrs) => `Vs. Daily Avg (${avgHrs} hrs)`,
+    thProgressWithAvg: (avgStr) => `Vs. Daily Avg (${avgStr})`,
     thStatus: 'Status',
     tableEmpty: 'No records match your filters.',
     statusBadge: {
@@ -961,8 +988,8 @@ export const I18N: Record<Language, TranslationDict> = {
     onboardingPresets: ['Deutsch', 'Yoga', 'Reading', 'Music', 'Coding'],
     onboardingCreateBtn: 'Create your first project',
     onboardingHaveCodeBtn: 'I already have a sync code',
-    todaySummaryLine: (streak, last7Str, pctStr) =>
-      `${streak}-day streak · Last 7d ${last7Str}${pctStr ? ` (${pctStr})` : ''}`,
+    todaySummaryLine: (streak, avgStr) =>
+      `${streak}-day streak · Daily avg ${avgStr}`,
     footer: '10,000 Hours Interactive Dashboard · Stored locally in your browser',
   },
 
@@ -1174,6 +1201,15 @@ export const I18N: Record<Language, TranslationDict> = {
         ],
       },
     ],
+    editLogBtn: 'Zeit bearbeiten',
+    addLogBtn: 'Nachtragen',
+    editLogModalTitle: 'Erfasste Zeit bearbeiten',
+    editLogDateLabel: 'Datum',
+    editLogDurationLabel: 'Gesamtdauer an diesem Tag',
+    editLogQuickAddLabel: 'Schnell +',
+    editLogClearDayBtn: 'Auf 0 setzen',
+    editLogSavedToast: (durStr, name, dt) => `"${name}" am ${dt} auf ${durStr} aktualisiert!`,
+    editLogClearedToast: (name, dt) => `Erfasste Zeit für "${name}" am ${dt} gelöscht.`,
     todayGoalHeading: 'TAGESZIEL HEUTE',
     todayGoalRemaining: (remStr) => `Noch ${remStr}.`,
     todayGoalMet: (goalStr) => `Heutiges Ziel (${goalStr}) erreicht!`,
@@ -1281,7 +1317,7 @@ export const I18N: Record<Language, TranslationDict> = {
     thDay: 'Tag',
     thDuration: 'Dauer',
     thProgress: 'Vs. Tages-Ø',
-    thProgressWithAvg: (avgHrs) => `Vs. Tages-Ø (${avgHrs} Std.)`,
+    thProgressWithAvg: (avgStr) => `Vs. Tages-Ø (${avgStr})`,
     thStatus: 'Status',
     tableEmpty: 'Keine passenden Einträge gefunden.',
     statusBadge: {
@@ -1308,8 +1344,8 @@ export const I18N: Record<Language, TranslationDict> = {
     onboardingPresets: ['Deutsch', 'Yoga', 'Lesen', 'Musik', 'Programmieren'],
     onboardingCreateBtn: 'Erstes Projekt erstellen',
     onboardingHaveCodeBtn: 'Ich habe bereits einen Sync-Code',
-    todaySummaryLine: (streak, last7Str, pctStr) =>
-      `${streak} Tage Serie · Letzte 7 T. ${last7Str}${pctStr ? ` (${pctStr})` : ''}`,
+    todaySummaryLine: (streak, avgStr) =>
+      `${streak} Tage Serie · Ø pro Tag ${avgStr}`,
     footer: '10.000 Stunden Interaktives Dashboard · Lokal in deinem Browser gespeichert',
   },
 };
