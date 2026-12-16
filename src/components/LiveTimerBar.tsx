@@ -550,9 +550,9 @@ export function LiveTimerBar({
     return (
       <section className="bg-white px-4 py-6 sm:px-6 sm:py-8 rounded-2xl border border-slate-200 flex flex-col items-center text-center gap-5">
         {/* Top Compact Mode Selector + Optional Customizer Toggle */}
-        <div className="flex flex-wrap items-center justify-center gap-2 w-full">
+        <div className="flex items-center justify-center gap-2 w-full">
           <div
-            className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80 text-[11px] sm:text-xs font-semibold max-w-full"
+            className="flex-1 min-w-0 sm:flex-initial grid grid-cols-3 sm:inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80 text-[11px] sm:text-xs font-semibold"
             role="group"
             aria-label={dict.timerLabel}
           >
@@ -563,7 +563,7 @@ export function LiveTimerBar({
                   key={id}
                   type="button"
                   onClick={() => onSelectMode(id)}
-                  className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors min-w-0 ${
+                  className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 rounded-lg transition-colors min-w-0 ${
                     active
                       ? 'bg-slate-900 text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -681,13 +681,15 @@ export function LiveTimerBar({
 
   return (
     <section className="bg-white px-4 py-5 sm:px-6 sm:py-6 rounded-2xl border border-slate-200 space-y-4">
-      {/* Top Row: Label + Focus + Mode Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold min-w-0">
-          <span>{dict.timerLabel}</span>
-          <span aria-hidden="true">·</span>
+      {/* Row 1: Label · Project Name + Focus Button */}
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold min-w-0">
+          <span className="whitespace-nowrap shrink-0">{dict.timerLabel}</span>
+          <span aria-hidden="true" className="shrink-0">
+            ·
+          </span>
           <span
-            className={`truncate max-w-[160px] sm:max-w-[200px] font-bold ${
+            className={`truncate font-bold ${
               isBreak
                 ? 'text-amber-700'
                 : runningProjectColorClass || (isRunning ? 'text-red-700' : 'text-slate-700')
@@ -697,7 +699,7 @@ export function LiveTimerBar({
           </span>
           {activeMode === 'pomodoro' && isRunning && (
             <span
-              className={`ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-normal normal-case ${
+              className={`ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-normal normal-case shrink-0 ${
                 isBreak
                   ? 'bg-amber-100 text-amber-800 border border-amber-200'
                   : 'bg-red-50 text-red-700 border border-red-200'
@@ -710,46 +712,45 @@ export function LiveTimerBar({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={onToggleFocus}
-            aria-pressed={isFocusMode}
-            title={dict.timerFocusBtn}
-            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 bg-slate-900 text-white border-slate-900 hover:bg-slate-800"
-          >
-            <Heart className="w-3.5 h-3.5 shrink-0" />
-            <span>{dict.timerFocusBtn}</span>
-          </button>
+        <button
+          type="button"
+          onClick={onToggleFocus}
+          aria-pressed={isFocusMode}
+          title={dict.timerFocusBtn}
+          className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 bg-slate-900 text-white border-slate-900 hover:bg-slate-800"
+        >
+          <Heart className="w-3.5 h-3.5 shrink-0" />
+          <span>{dict.timerFocusBtn}</span>
+        </button>
+      </div>
 
-          <div
-            className="flex-1 min-w-0 sm:flex-initial grid grid-cols-3 sm:inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[11px] sm:text-xs font-semibold"
-            role="group"
-            aria-label={dict.timerLabel}
-          >
-            {modeButtons.map(({ id, label, icon: Icon }) => {
-              const active = activeMode === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  disabled={isRunning && !active}
-                  onClick={() => onSelectMode(id)}
-                  className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 rounded-md transition-colors min-w-0 ${
-                    active
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : isRunning
-                        ? 'text-slate-400 cursor-not-allowed'
-                        : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 hidden sm:inline-block" />
-                  <span className="truncate">{label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      {/* Row 2: Full-width 3-Mode Switcher (prevents overflow on mobile & desktop split column) */}
+      <div
+        className="grid grid-cols-3 w-full rounded-xl bg-slate-100 p-1 border border-slate-200/80 text-[11px] sm:text-xs font-semibold"
+        role="group"
+        aria-label={dict.timerLabel}
+      >
+        {modeButtons.map(({ id, label, icon: Icon }) => {
+          const active = activeMode === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              disabled={isRunning && !active}
+              onClick={() => onSelectMode(id)}
+              className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 rounded-lg transition-colors min-w-0 ${
+                active
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : isRunning
+                    ? 'text-slate-400 cursor-not-allowed'
+                    : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 hidden sm:inline-block" />
+              <span className="truncate">{label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Count Down / Pomodoro Custom Duration Bar */}

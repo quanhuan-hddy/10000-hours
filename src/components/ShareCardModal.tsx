@@ -3,7 +3,7 @@ import { Download, Share2, X } from 'lucide-react';
 import QRCode from 'qrcode';
 import type { TranslationDict } from '../i18n/translations';
 import type { Language, Project, TimelineDay } from '../types/dashboard';
-import { computeStreaks, formatDateStr } from '../utils/analytics';
+import { computeStreaks, formatDateStr, formatMinutesReadable } from '../utils/analytics';
 import { resolveProjectMilestones } from './MilestonesSection';
 
 interface ShareCardModalProps {
@@ -204,10 +204,7 @@ export function ShareCardModal({
     const milestones = resolveProjectMilestones(project, dict);
     const nextMilestone = milestones.find((m) => totalHours < m.targetHours) ?? null;
 
-    const hoursFormatted = totalHours.toLocaleString(dict.locale, {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    });
+    const durationFormatted = formatMinutesReadable(totalMins, dict);
     const todayFormatted = new Date().toLocaleDateString(dict.locale, {
       year: 'numeric',
       month: 'short',
@@ -271,32 +268,24 @@ export function ShareCardModal({
     ctx.fillStyle = '#6ee7b7';
     ctx.fillText(project.name, padX + 48, 278, pillW - 64);
 
-    // Hero Hours
+    // Hero Duration (hh mm)
     ctx.fillStyle = '#ffffff';
-    ctx.font = `700 124px ${mono}`;
-    const hoursStr = `${hoursFormatted}`;
-    ctx.fillText(hoursStr, padX, 438);
-    const hoursW = ctx.measureText(hoursStr).width;
-
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = `600 40px ${sans}`;
-    ctx.fillText(dict.unitHourWord, padX + hoursW + 20, 434);
+    const heroFontSize = durationFormatted.length > 9 ? 88 : 112;
+    ctx.font = `700 ${heroFontSize}px ${mono}`;
+    ctx.fillText(durationFormatted, padX, 434, size - padX * 2);
 
     // Headline sentence
     ctx.fillStyle = '#cbd5e1';
     ctx.font = `500 32px ${sans}`;
-    const headline = dict.shareHeadline(hoursFormatted, project.name);
+    const headline = dict.shareHeadline(durationFormatted, project.name);
     wrapText(ctx, headline, padX, 502, size - padX * 2, 44);
 
-    // Secondary metrics line: e.g. 10,799 mins • Avg 3.5 hrs / day
+    // Secondary metrics line: e.g. 10,799 mins • Avg 3h 30m / day
     const spanDays = fullTimeline.length;
-    const avgHrs = spanDays > 0 ? totalMins / spanDays / 60 : 0;
+    const avgMins = spanDays > 0 ? totalMins / spanDays : 0;
     const subMetricsText = dict.shareSubMetrics(
       Math.round(totalMins).toLocaleString(dict.locale),
-      avgHrs.toLocaleString(dict.locale, {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      })
+      formatMinutesReadable(avgMins, dict)
     );
     ctx.fillStyle = '#94a3b8';
     ctx.font = `600 24px ${mono}`;
@@ -371,10 +360,7 @@ export function ShareCardModal({
     const nextVal = nextMilestone
       ? dict.bannerNextMilestoneSub(
           nextMilestone.targetHours.toLocaleString(dict.locale),
-          Math.max(0, nextMilestone.targetHours - totalHours).toLocaleString(dict.locale, {
-            minimumFractionDigits: 1,
-            maximumFractionDigits: 1,
-          })
+          formatMinutesReadable(Math.max(0, nextMilestone.targetHours * 60 - totalMins), dict)
         )
       : dict.forecastDone;
     ctx.fillStyle = '#6ee7b7';

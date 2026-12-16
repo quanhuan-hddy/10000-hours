@@ -199,10 +199,11 @@ export interface TranslationDict {
   milestoneDeletedToast: (title: string) => string;
   defaultMilestones: { targetHours: number; title: string }[];
   kpi1Title: string;
-  kpi1Sub: (mins: string, active: number, span: number) => string;
+  kpi1CompareSub: (arrow: string, pct: string, days: number) => string;
+  kpiActiveDaysSub: (active: number, span: number) => string;
   kpi2Title: string;
-  kpi2Val: (m: number) => string;
-  kpi2Sub: (m: number, h: string) => string;
+  kpi2Val: (durStr: string) => string;
+  kpi2ActiveAvgSub: (durStr: string) => string;
   kpi3Title: string;
   kpi3Val: (met: number, span: number, pct: string) => string;
   kpi3Sub: (near: number) => string;
@@ -212,6 +213,7 @@ export interface TranslationDict {
   kpiStreakTitle: string;
   kpiStreakVal: (cur: number) => string;
   kpiStreakSub: (max: number) => string;
+  kpiStreakRecordSub: string;
   kpiRecordTitle: string;
   kpiRecordSub: (dt: string) => string;
   noData: string;
@@ -241,6 +243,10 @@ export interface TranslationDict {
   heatmapDays: string[];
   monthShort: (m: number) => string;
   heatmapTitle: string;
+  heatmapMonthLabel: (month: number, year: number) => string;
+  heatmapYearLabel: (year: number) => string;
+  heatmapGoalSummary: (goalStr: string, met: number, total: number) => string;
+  heatmapTodayRemind: string;
   heatmapTapHint: string;
   heatmapSub: string;
   heatmapLess: string;
@@ -327,10 +333,10 @@ export const I18N: Record<Language, TranslationDict> = {
     archivedTag: '(Lưu trữ)',
     rangeLabel: 'Khoảng thời gian:',
     rangeOptions: {
-      all: 'Toàn bộ thời gian',
-      '7': '7 ngày gần nhất',
-      '14': '14 ngày gần nhất',
-      '30': '30 ngày gần nhất',
+      all: 'Toàn bộ',
+      '7': '7 ngày',
+      '14': '14 ngày',
+      '30': '30 ngày',
       month: 'Tháng gần nhất',
     },
     timerLabel: 'Bộ đếm giờ',
@@ -437,7 +443,7 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerCompleted: 'Hoàn thành',
     bannerRemainingLabel: 'Còn lại',
     bannerNextMilestoneLabel: 'Cột mốc tiếp theo',
-    bannerNextMilestoneSub: (targetH, remH) => `${targetH} giờ (còn ${remH} giờ)`,
+    bannerNextMilestoneSub: (targetH, remStr) => `${targetH}g (còn ${remStr})`,
     bannerTotalGoalLabel: 'Mục tiêu tổng',
     bannerStartDateLabel: 'Ngày bắt đầu',
     bannerCurrentStreakLabel: 'Chuỗi hiện tại',
@@ -446,8 +452,8 @@ export const I18N: Record<Language, TranslationDict> = {
       `Dự kiến hoàn thành ${targetLabel} giờ vào ${dateStr}`,
     shareBtn: 'Chia sẻ',
     shareModalTitle: 'Chia sẻ kết quả',
-    shareHeadline: (hours, projectName) => `Đã đạt ${hours} giờ "${projectName}"`,
-    shareSubMetrics: (mins, avgHours) => `${mins} phút • TB ${avgHours} giờ / ngày`,
+    shareHeadline: (dur, projectName) => `Đã đạt ${dur} "${projectName}"`,
+    shareSubMetrics: (mins, avgStr) => `${mins} phút • TB ${avgStr} / ngày`,
     shareDaysLabel: 'Ngày luyện tập',
     shareStreakLabel: 'Chuỗi hiện tại',
     shareNextLabel: 'Cột mốc tiếp theo',
@@ -539,11 +545,12 @@ export const I18N: Record<Language, TranslationDict> = {
       { targetHours: 5000, title: 'Quá ghê' },
       { targetHours: 10000, title: 'Sifuuu' },
     ],
-    kpi1Title: 'Tổng thời gian (Khoảng lọc)',
-    kpi1Sub: (mins, active, span) => `${mins} phút trong ${active}/${span} ngày`,
+    kpi1Title: 'Tổng thời gian',
+    kpi1CompareSub: (arrow, pct, days) => `${arrow} ${pct} so với ${days} ngày trước`,
+    kpiActiveDaysSub: (active, span) => `${active}/${span} ngày hoạt động`,
     kpi2Title: 'Trung bình / ngày',
-    kpi2Val: (m) => `${m} phút/ngày`,
-    kpi2Sub: (m, h) => `Tính riêng ngày có học: ${m} phút (${h}g)`,
+    kpi2Val: (durStr) => durStr,
+    kpi2ActiveAvgSub: (durStr) => `Ngày hoạt động: ${durStr}`,
     kpi3Title: 'Đạt mục tiêu ngày',
     kpi3Val: (met, span, pct) => `${met}/${span} ngày (${pct}%)`,
     kpi3Sub: (near) => `Gần đạt (70–99%): ${near} ngày`,
@@ -553,6 +560,7 @@ export const I18N: Record<Language, TranslationDict> = {
     kpiStreakTitle: 'Chuỗi luyện tập',
     kpiStreakVal: (cur) => `${cur} ngày`,
     kpiStreakSub: (max) => `Dài nhất: ${max} ngày`,
+    kpiStreakRecordSub: 'Kỷ lục từ trước đến nay 🔥',
     kpiRecordTitle: 'Kỷ lục ngày',
     kpiRecordSub: (dt) => `Đạt vào ${dt}`,
     noData: 'Chưa có dữ liệu',
@@ -562,7 +570,7 @@ export const I18N: Record<Language, TranslationDict> = {
     trend2Label: 'Độ đều đặn (Consistency)',
     trend2Val: (pct) => `${pct}% số ngày có làm việc`,
     trend2Sub: (a, total) => `${a} / ${total} ngày`,
-    trend3Label: 'Ngày thấp nhất (có học)',
+    trend3Label: 'Ngày thấp nhất (hoạt động)',
     dailyChartTitle: 'Biểu đồ thời gian làm việc hằng ngày',
     dailyChartSub:
       'Cột xanh lá = đạt/vượt mục tiêu ngày · Đường nét đứt = mục tiêu · Đường xanh lam = trung bình trượt 7 ngày',
@@ -587,6 +595,11 @@ export const I18N: Record<Language, TranslationDict> = {
     heatmapDays: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
     monthShort: (m) => `T${m}`,
     heatmapTitle: 'Lịch nhiệt hoạt động (Activity Heatmap)',
+    heatmapMonthLabel: (month, year) => `Tháng ${month}/${year}`,
+    heatmapYearLabel: (year) => `Năm ${year}`,
+    heatmapGoalSummary: (goalStr, met, total) =>
+      `Mục tiêu: ${goalStr}/ngày · đạt ${met}/${total} ngày`,
+    heatmapTodayRemind: 'Hôm nay · chưa ghi giờ',
     heatmapTapHint: 'Chạm hoặc rê vào một ô để xem chi tiết ngày đó',
     heatmapSub: 'Rê chuột vào từng ô để xem chi tiết ngày và % mục tiêu',
     heatmapLess: 'Ít',
@@ -682,9 +695,9 @@ export const I18N: Record<Language, TranslationDict> = {
     rangeLabel: 'Timeframe:',
     rangeOptions: {
       all: 'All time',
-      '7': 'Last 7 days',
-      '14': 'Last 14 days',
-      '30': 'Last 30 days',
+      '7': '7 days',
+      '14': '14 days',
+      '30': '30 days',
       month: 'Latest month',
     },
     timerLabel: 'Timer',
@@ -792,7 +805,7 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerCompleted: 'Done',
     bannerRemainingLabel: 'Remaining',
     bannerNextMilestoneLabel: 'Next Milestone',
-    bannerNextMilestoneSub: (targetH, remH) => `${targetH} hrs (${remH} hrs left)`,
+    bannerNextMilestoneSub: (targetH, remStr) => `${targetH}h (${remStr} left)`,
     bannerTotalGoalLabel: 'Total Goal',
     bannerStartDateLabel: 'Start Date',
     bannerCurrentStreakLabel: 'Current Streak',
@@ -801,8 +814,8 @@ export const I18N: Record<Language, TranslationDict> = {
       `Estimated to reach ${targetLabel} hrs on ${dateStr}`,
     shareBtn: 'Share',
     shareModalTitle: 'Share Milestone',
-    shareHeadline: (hours, projectName) => `Reached ${hours} hrs on "${projectName}"`,
-    shareSubMetrics: (mins, avgHours) => `${mins} mins • Avg ${avgHours} hrs / day`,
+    shareHeadline: (dur, projectName) => `Reached ${dur} on "${projectName}"`,
+    shareSubMetrics: (mins, avgStr) => `${mins} mins • Avg ${avgStr} / day`,
     shareDaysLabel: 'Active Days',
     shareStreakLabel: 'Current Streak',
     shareNextLabel: 'Next Milestone',
@@ -894,11 +907,12 @@ export const I18N: Record<Language, TranslationDict> = {
       { targetHours: 5000, title: 'Mastery' },
       { targetHours: 10000, title: '10K Legend' },
     ],
-    kpi1Title: 'Total Time (Filtered)',
-    kpi1Sub: (mins, active, span) => `${mins} min across ${active}/${span} days`,
+    kpi1Title: 'Total Time',
+    kpi1CompareSub: (arrow, pct, days) => `${arrow} ${pct} vs prior ${days}d`,
+    kpiActiveDaysSub: (active, span) => `${active}/${span} days active`,
     kpi2Title: 'Daily Average',
-    kpi2Val: (m) => `${m} min/day`,
-    kpi2Sub: (m, h) => `Active days only: ${m} min (${h}h)`,
+    kpi2Val: (durStr) => durStr,
+    kpi2ActiveAvgSub: (durStr) => `${durStr} on active days`,
     kpi3Title: 'Daily Goal Hit Rate',
     kpi3Val: (met, span, pct) => `${met}/${span} days (${pct}%)`,
     kpi3Sub: (near) => `Close (70–99%): ${near} days`,
@@ -908,6 +922,7 @@ export const I18N: Record<Language, TranslationDict> = {
     kpiStreakTitle: 'Practice Streak',
     kpiStreakVal: (cur) => `${cur} days`,
     kpiStreakSub: (max) => `Longest: ${max} days`,
+    kpiStreakRecordSub: 'All-time best 🔥',
     kpiRecordTitle: 'Best Day Record',
     kpiRecordSub: (dt) => `Achieved on ${dt}`,
     noData: 'No data yet',
@@ -943,6 +958,15 @@ export const I18N: Record<Language, TranslationDict> = {
     monthShort: (m) =>
       ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1],
     heatmapTitle: 'Activity Heatmap',
+    heatmapMonthLabel: (month, year) =>
+      new Date(year, month - 1, 1).toLocaleDateString('en-US', {
+        month: 'short',
+        year: 'numeric',
+      }),
+    heatmapYearLabel: (year) => `Year ${year}`,
+    heatmapGoalSummary: (goalStr, met, total) =>
+      `Goal: ${goalStr}/day · hit ${met}/${total} days`,
+    heatmapTodayRemind: 'Today · no time logged yet',
     heatmapTapHint: 'Tap or hover any square to inspect that day',
     heatmapSub: 'Hover over any square to see date details and goal %',
     heatmapLess: 'Less',
@@ -1037,10 +1061,10 @@ export const I18N: Record<Language, TranslationDict> = {
     archivedTag: '(Archiviert)',
     rangeLabel: 'Zeitraum:',
     rangeOptions: {
-      all: 'Gesamter Zeitraum',
-      '7': 'Letzte 7 Tage',
-      '14': 'Letzte 14 Tage',
-      '30': 'Letzte 30 Tage',
+      all: 'Gesamt',
+      '7': '7 Tage',
+      '14': '14 Tage',
+      '30': '30 Tage',
       month: 'Letzter Monat',
     },
     timerLabel: 'Timer',
@@ -1148,7 +1172,7 @@ export const I18N: Record<Language, TranslationDict> = {
     bannerCompleted: 'Erledigt',
     bannerRemainingLabel: 'Verbleibend',
     bannerNextMilestoneLabel: 'Nächster Meilenstein',
-    bannerNextMilestoneSub: (targetH, remH) => `${targetH} Std. (noch ${remH} Std.)`,
+    bannerNextMilestoneSub: (targetH, remStr) => `${targetH} Std. (noch ${remStr})`,
     bannerTotalGoalLabel: 'Gesamtziel',
     bannerStartDateLabel: 'Startdatum',
     bannerCurrentStreakLabel: 'Aktuelle Serie',
@@ -1157,8 +1181,8 @@ export const I18N: Record<Language, TranslationDict> = {
       `Voraussichtlich ${targetLabel} Std. erreicht am ${dateStr}`,
     shareBtn: 'Teilen',
     shareModalTitle: 'Ergebnis teilen',
-    shareHeadline: (hours, projectName) => `${hours} Std. für „${projectName}" erreicht`,
-    shareSubMetrics: (mins, avgHours) => `${mins} Min. • Ø ${avgHours} Std. / Tag`,
+    shareHeadline: (dur, projectName) => `${dur} für „${projectName}" erreicht`,
+    shareSubMetrics: (mins, avgStr) => `${mins} Min. • Ø ${avgStr} / Tag`,
     shareDaysLabel: 'Aktive Tage',
     shareStreakLabel: 'Aktuelle Serie',
     shareNextLabel: 'Nächster Meilenstein',
@@ -1250,11 +1274,12 @@ export const I18N: Record<Language, TranslationDict> = {
       { targetHours: 5000, title: 'Meisterschaft' },
       { targetHours: 10000, title: '10K-Legende' },
     ],
-    kpi1Title: 'Gesamtzeit (Filter)',
-    kpi1Sub: (mins, active, span) => `${mins} Min. an ${active}/${span} Tagen`,
+    kpi1Title: 'Gesamtzeit',
+    kpi1CompareSub: (arrow, pct, days) => `${arrow} ${pct} vs. ${days} T. zuvor`,
+    kpiActiveDaysSub: (active, span) => `${active}/${span} aktive Tage`,
     kpi2Title: 'Tagesdurchschnitt',
-    kpi2Val: (m) => `${m} Min./Tag`,
-    kpi2Sub: (m, h) => `Nur aktive Tage: ${m} Min. (${h} Std.)`,
+    kpi2Val: (durStr) => durStr,
+    kpi2ActiveAvgSub: (durStr) => `${durStr} an aktiven Tagen`,
     kpi3Title: 'Tagesziel-Quote',
     kpi3Val: (met, span, pct) => `${met}/${span} Tage (${pct}%)`,
     kpi3Sub: (near) => `Knapp (70–99%): ${near} Tage`,
@@ -1264,6 +1289,7 @@ export const I18N: Record<Language, TranslationDict> = {
     kpiStreakTitle: 'Aktuelle Serie',
     kpiStreakVal: (cur) => `${cur} Tage`,
     kpiStreakSub: (max) => `Längste: ${max} Tage`,
+    kpiStreakRecordSub: 'Persönlicher Rekord 🔥',
     kpiRecordTitle: 'Tagesrekord',
     kpiRecordSub: (dt) => `Erreicht am ${dt}`,
     noData: 'Keine Daten',
@@ -1299,6 +1325,15 @@ export const I18N: Record<Language, TranslationDict> = {
     monthShort: (m) =>
       ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'][m - 1],
     heatmapTitle: 'Aktivitäts-Heatmap',
+    heatmapMonthLabel: (month, year) =>
+      new Date(year, month - 1, 1).toLocaleDateString('de-DE', {
+        month: 'short',
+        year: 'numeric',
+      }),
+    heatmapYearLabel: (year) => `Jahr ${year}`,
+    heatmapGoalSummary: (goalStr, met, total) =>
+      `Ziel: ${goalStr}/Tag · ${met}/${total} Tage erreicht`,
+    heatmapTodayRemind: 'Heute · noch keine Zeit erfasst',
     heatmapTapHint: 'Tippe oder fahre über ein Feld für Tagesdetails',
     heatmapSub: 'Fahre mit der Maus über ein Feld für Tagesdetails & Ziel-%',
     heatmapLess: 'Wenig',

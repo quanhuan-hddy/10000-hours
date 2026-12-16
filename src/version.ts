@@ -1,6 +1,6 @@
 import type { Language } from './types/dashboard';
 
-export const APP_VERSION = '20261215-7e2b91c';
+export const APP_VERSION = '20261216-4c8e12a';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 export const APP_CHANGELOG: ChangelogEntry[] = [
   {
     version: APP_VERSION,
+    summary: {
+      vi: 'Nâng cấp tab Phân tích (bộ lọc 7 ngày / 30 ngày / Toàn bộ, Heatmap lịch tháng & năm 4 mức màu rõ nét, 4 thẻ KPI 1 dòng gọn), đồng bộ đơn vị Xg Yp trên thẻ Chia sẻ và sửa tràn khung Bộ đếm giờ.',
+      en: 'Upgraded Analytics tab (7d / 30d / All time pills, 4-level calendar & year Heatmap, concise 1-line KPI cards), unified Xh Ym formatting on Share Card, and fixed Timer header layout.',
+      de: 'Analyse-Tab verbessert (7T-/30T-/Gesamt-Buttons, 4-Stufen-Kalender- & Jahres-Heatmap, kompakte 1-Zeilen-KPIs), einheitliches XStd.-YMin.-Format auf der Teilen-Karte und Timer-Layout korrigiert.',
+    },
+  },
+  {
+    version: '20261215-7e2b91c',
     summary: {
       vi: 'Thêm tính năng Sửa giờ / Ghi bổ sung ngày làm việc khi quên bấm đồng hồ, và đồng bộ hiển thị thời lượng theo dạng Xg Yp.',
       en: 'Added Edit / Log Time by date when forgetting to start the timer, and unified duration formatting to Xh Ym.',

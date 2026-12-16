@@ -31,6 +31,16 @@ export function formatDisplayDate(str: string, lang: Language): string {
   return `${d}/${m}/${y}`;
 }
 
+export function formatShortReadableDate(str: string, lang: Language): string {
+  const dt = parseDateStr(str);
+  const locale = lang === 'de' ? 'de-DE' : lang === 'en' ? 'en-US' : 'vi-VN';
+  return dt.toLocaleDateString(locale, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
 export function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
   const hrs = Math.floor(s / 3600);

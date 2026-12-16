@@ -1,13 +1,13 @@
 # Tài liệu Mô tả Sản phẩm & Kiến trúc UI/UX — App **10k Uhr (10,000 Hours)**
 
-> Phiên bản tài liệu cập nhật theo bản **`version 20261215-7e2b91c`**. Tài liệu mô tả đầy đủ triết lý, hệ thống thiết kế, kiến trúc 3 tab, các thành phần giao diện và luồng người dùng hiện tại trên mã nguồn để phục vụ bảo trì và các vòng tối ưu tiếp theo.
+> Phiên bản tài liệu cập nhật theo bản **`version 20261216-4c8e12a`**. Tài liệu mô tả đầy đủ triết lý, hệ thống thiết kế, kiến trúc 3 tab, các thành phần giao diện và luồng người dùng hiện tại trên mã nguồn để phục vụ bảo trì và các vòng tối ưu tiếp theo.
 
 ---
 
 ## 1. Tổng quan sản phẩm (Product Overview)
 
 - **Tên ứng dụng:** 10k Uhr / Theo dõi tiến độ 10,000 Giờ (`10,000 Hours — Progress Dashboard`)
-- **Phiên bản hiện tại:** `version 20261215-7e2b91c` (quy ước `yyyymmdd-<short-hash>`, định nghĩa tập trung tại `src/version.ts`)
+- **Phiên bản hiện tại:** `version 20261216-4c8e12a` (quy ước `yyyymmdd-<short-hash>`, định nghĩa tập trung tại `src/version.ts`)
 - **URL live:** `https://10k-hours.ai.studio/`
 - **Repository:** `https://github.com/quanhuan-hddy/10000-hours`
 - **Thông điệp cốt lõi (Tagline):**
@@ -70,7 +70,7 @@
    - Hàng preset chọn nhanh 1 chạm (*Tiếng Đức*, *Yoga*, *Đọc sách*, *Nhạc cụ*, *Lập trình*) giúp mở thẳng form tạo Project đã điền sẵn tên.
    - Nút CTA chính **"Tạo project đầu tiên"** + liên kết phụ **"Tôi đã có mã đồng bộ"** (mở `SyncCodeModal`).
 2. **Desktop Left Sidebar (`>= 768px`) & Mobile Shell (`< 768px`):**
-   - **Sidebar trái (Desktop):** Logo `10K · 10k Uhr` + tagline 168 giờ/tuần hiển thị đầy đủ nhiều dòng → 3 tab điều hướng (`Hôm nay`, `Hành trình`, `Phân tích`) → Cụm công cụ đáy (`VIE | ENG | DEU`, nút `?` Hướng dẫn, menu dropdown `Dữ liệu` mở lên trên) → dòng `version 20261215-7e2b91c` chữ nhỏ mờ (`text-[10px] text-slate-400`).
+   - **Sidebar trái (Desktop):** Logo `10K · 10k Uhr` + tagline 168 giờ/tuần hiển thị đầy đủ nhiều dòng → 3 tab điều hướng (`Hôm nay`, `Hành trình`, `Phân tích`) → Cụm công cụ đáy (`VIE | ENG | DEU`, nút `?` Hướng dẫn, menu dropdown `Dữ liệu` mở lên trên) → dòng `version 20261216-4c8e12a` chữ nhỏ mờ (`text-[10px] text-slate-400`).
    - **Mobile Top Header & Fixed Bottom Nav:** Header dính trên cùng có logo, `VIE | ENG | DEU`, nút `?` và menu `Dữ liệu`; đáy màn hình cố định thanh 3 tab `Hôm nay | Hành trình | Phân tích` thuận tiện bấm một tay.
 3. **Thanh chọn Project 1 chạm (Project Quick-Selector Strip):**
    - Nằm ngay đầu vùng nội dung ở cả 3 tab (trừ màn hình Focus toàn màn hình).
@@ -120,16 +120,16 @@ Bố cục 2 cột trên Desktop (`lg:grid-cols-12`, trái 7 cột · phải 5 c
 ---
 
 ### D. Tab 3 — `Phân tích` (Analytics & Logs)
-- **Header + Bộ lọc thời gian:** `Toàn bộ thời gian`, `7 ngày gần nhất`, `14 ngày gần nhất`, `30 ngày gần nhất`, `Tháng gần nhất`.
-- **4 Thẻ KPI (Lưới `2×2` mobile, `4 cột` desktop):**
-  1. `Tổng thời gian (Khoảng lọc)`
-  2. `Trung bình / ngày` (và TB riêng ngày có học)
-  3. `Chuỗi luyện tập` (hiện tại + dài nhất)
-  4. `Kỷ lục ngày` (thời lượng cao nhất + ngày đạt)
+- **Header + Bộ lọc nút bấm 1 chạm:** **`7 ngày` · `30 ngày` · `Toàn bộ`**.
+- **4 Thẻ KPI (Lưới `2×2` mobile, `4 cột` desktop — mỗi thẻ 1 dòng phụ gọn):**
+  1. `Tổng thời gian` (so sánh `↑/↓ %` so với kỳ trước khi lọc `7/30 ngày`, hoặc `X/Y ngày hoạt động` khi xem `Toàn bộ`)
+  2. `Trung bình / ngày` (`Xg Yp`, dòng phụ `Ngày hoạt động: ...` hoặc `X/Y ngày hoạt động`)
+  3. `Chuỗi luyện tập` (`X ngày`, dòng phụ `Kỷ lục từ trước đến nay 🔥` hoặc `Dài nhất: Y ngày`)
+  4. `Kỷ lục ngày` (`Xg Yp`, dòng phụ ngày tháng dạng `9 thg 12, 2026` / `Dec 9, 2026`)
 - **3 Sub-tabs (`Heatmap` | `Biểu đồ` | `Nhật ký`):**
-  1. **`ActivityHeatmap.tsx`:** Lịch nhiệt GitHub hỗ trợ **chạm (`onClick`)** trên iOS/Android và hover trên desktop, hiển thị thanh chi tiết ngày đang chọn.
+  1. **`ActivityHeatmap.tsx`:** Thang màu **4 mức** tương phản rõ (`0p`, `<50%`, `50–99%`, `>=100%`) kèm dòng `Mục tiêu: ... · đạt X/Y ngày`. Khi chọn `7 ngày` / `30 ngày` hiển thị **Lịch 7 cột (`T2 → CN`)** có ngày + thời lượng trong ô, ô đầu tiên ghi `d/m`, **Hôm nay** chưa ghi giờ hiện viền nét đứt, thanh phía trên hiện chi tiết ngày đang chọn & khoảng ngày. Khi chọn `Toàn bộ` hiển thị **Ma trận 12 tháng × 31 ngày theo năm** (tự chuyển năm mới khi có dữ liệu + nút `<` `>`).
   2. **`ChartsSection.tsx`:** Biểu đồ cột hằng ngày + TB trượt 7 ngày + đường mục tiêu ngày (có checkbox *Hiện cả ngày nghỉ*), đường tích lũy tổng giờ, và biểu đồ theo **Thứ / Tuần / Tháng** (đơn vị giờ).
-  3. **`RecordsTable.tsx`:** Trên Mobile (`< sm`) tự chuyển sang **danh sách card dọc không cần cuộn ngang**; trên Desktop giữ bảng 5 cột đầy đủ (`Ngày`, `Thứ`, `Thời lượng`, `So với TB /ngày`, `Trạng thái`) + thanh tìm kiếm và lọc trạng thái.
+  3. **`RecordsTable.tsx`:** Có nút `+ Ghi bổ sung` và icon bút chì sửa giờ từng ngày (`EditDailyLogModal.tsx`). Trên Mobile (`< sm`) tự chuyển sang **danh sách card dọc không cần cuộn ngang**; trên Desktop giữ bảng 5 cột đầy đủ.
 
 ---
 
@@ -155,9 +155,9 @@ Bố cục 2 cột trên Desktop (`lg:grid-cols-12`, trái 7 cột · phải 5 c
 
 ---
 
-## 6. Ghi chú hoàn thiện & Quy ước bảo trì (`version 20261215-7e2b91c`)
+## 6. Ghi chú hoàn thiện & Quy ước bảo trì (`version 20261216-4c8e12a`)
 
 - **Quy ước phiên bản (`src/version.ts`):**
-  - Định dạng chuẩn: `version yyyymmdd-<mã>` (ví dụ `version 20261215-7e2b91c`).
+  - Định dạng chuẩn: `version yyyymmdd-<mã>` (ví dụ `version 20261216-4c8e12a`).
   - Mỗi bản cập nhật cần cập nhật `APP_VERSION` và thêm 1 mục mô tả ngắn gọn (đủ 3 ngôn ngữ `vi`, `en`, `de`) vào đầu mảng `APP_CHANGELOG` để tự động đồng bộ giữa Sidebar Desktop và mục *Lịch sử cập nhật* trong `UserGuideModal`.
 - **Tính nhất quán đa ngôn ngữ:** Mọi thay đổi UI cần đối chiếu hiển thị bằng cả `VIE`, `ENG` và đặc biệt là `DEU` trên viewport mobile `360px` và desktop `1280px`.

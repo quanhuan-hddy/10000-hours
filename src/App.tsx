@@ -59,6 +59,7 @@ import {
   formatDateStr,
   formatDisplayDate,
   formatMinutesReadable,
+  formatShortReadableDate,
   generateId,
   getPendingMinutes,
   getSortedProjects,
@@ -844,6 +845,16 @@ export default function App() {
       null
     );
 
+    let prevRangeDiffPct: number | null = null;
+    const rangeDaysNum = rangeVal === '7' ? 7 : rangeVal === '30' ? 30 : 0;
+    if (rangeDaysNum > 0 && fullTimelineAllDays.length > rangeDaysNum) {
+      const prevSlice = fullTimelineAllDays.slice(-rangeDaysNum * 2, -rangeDaysNum);
+      const prevSum = prevSlice.reduce((s, d) => s + d.minutes, 0);
+      if (prevSlice.length > 0 && prevSum > 0) {
+        prevRangeDiffPct = ((totalMins - prevSum) / prevSum) * 100;
+      }
+    }
+
     return {
       totalMins,
       activeCount: activeDays.length,
@@ -860,10 +871,12 @@ export default function App() {
       sumPrev7,
       hasPrev7: prev7.length > 0 && sumPrev7 > 0,
       trendDiffPct,
+      prevRangeDiffPct,
+      rangeDaysNum,
       pctActive,
       minDay,
     };
-  }, [filteredAllDays, fullTimelineAllDays, dailyGoal]);
+  }, [filteredAllDays, fullTimelineAllDays, dailyGoal, rangeVal]);
 
   const todayStr = formatDateStr(new Date());
   const todayMins = activeProject ? Number(activeProject.dailyRecords?.[todayStr]) || 0 : 0;
@@ -1501,25 +1514,28 @@ export default function App() {
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="text-lg font-bold text-slate-900">{dict.analyticsTitle}</h2>
-                    <div className="flex items-center gap-2">
-                      <label
-                        htmlFor="range-select"
-                        className="text-xs font-medium text-slate-500 whitespace-nowrap"
-                      >
-                        {dict.rangeLabel}
-                      </label>
-                      <select
-                        id="range-select"
-                        value={rangeVal}
-                        onChange={(e) => setRangeVal(e.target.value as RangeFilter)}
-                        className="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                      >
-                        {(['all', '7', '14', '30', 'month'] as RangeFilter[]).map((key) => (
-                          <option key={key} value={key}>
+                    <div
+                      className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex rounded-xl bg-slate-200/70 p-1 border border-slate-200 text-xs font-semibold"
+                      role="group"
+                      aria-label={dict.rangeLabel}
+                    >
+                      {(['7', '30', 'all'] as RangeFilter[]).map((key) => {
+                        const active = rangeVal === key;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => setRangeVal(key)}
+                            className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap text-center ${
+                              active
+                                ? 'bg-slate-900 text-white shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
                             {dict.rangeOptions[key]}
-                          </option>
-                        ))}
-                      </select>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -1532,14 +1548,26 @@ export default function App() {
                       <div className="mt-1.5 sm:mt-2 font-mono text-lg sm:text-2xl font-bold text-slate-900 tabular-nums">
                         {activeProject ? formatMinutesReadable(kpiStats.totalMins, dict) : '--'}
                       </div>
-                      <div className="mt-1 text-[11px] sm:text-xs text-slate-500 tabular-nums">
-                        {activeProject
-                          ? dict.kpi1Sub(
-                              kpiStats.totalMins.toLocaleString(dict.locale),
-                              kpiStats.activeCount,
-                              kpiStats.spanDays
-                            )
-                          : '--'}
+                      <div className="mt-1 text-[11px] sm:text-xs tabular-nums">
+                        {!activeProject ? (
+                          <span className="text-slate-500">--</span>
+                        ) : kpiStats.prevRangeDiffPct !== null ? (
+                          <span
+                            className={`font-semibold ${
+                              kpiStats.prevRangeDiffPct >= 0 ? 'text-emerald-700' : 'text-red-600'
+                            }`}
+                          >
+                            {dict.kpi1CompareSub(
+                              kpiStats.prevRangeDiffPct >= 0 ? '↑' : '↓',
+                              `${Math.abs(Math.round(kpiStats.prevRangeDiffPct))}%`,
+                              kpiStats.rangeDaysNum
+                            )}
+                          </span>
+                        ) : (
+                          <span className="text-slate-500">
+                            {dict.kpiActiveDaysSub(kpiStats.activeCount, kpiStats.spanDays)}
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -1548,15 +1576,16 @@ export default function App() {
                         {dict.kpi2Title}
                       </div>
                       <div className="mt-1.5 sm:mt-2 font-mono text-lg sm:text-2xl font-bold text-slate-900 tabular-nums">
-                        {activeProject ? dict.kpi2Val(Math.round(kpiStats.avgAll)) : '--'}
+                        {activeProject
+                          ? dict.kpi2Val(formatMinutesReadable(kpiStats.avgAll, dict))
+                          : '--'}
                       </div>
                       <div className="mt-1 text-[11px] sm:text-xs text-slate-500 tabular-nums">
-                        {activeProject
-                          ? dict.kpi2Sub(
-                              Math.round(kpiStats.avgActive),
-                              (kpiStats.avgActive / 60).toFixed(1)
-                            )
-                          : '--'}
+                        {!activeProject
+                          ? '--'
+                          : kpiStats.activeCount === kpiStats.spanDays
+                            ? dict.kpiActiveDaysSub(kpiStats.activeCount, kpiStats.spanDays)
+                            : dict.kpi2ActiveAvgSub(formatMinutesReadable(kpiStats.avgActive, dict))}
                       </div>
                     </div>
 
@@ -1568,7 +1597,12 @@ export default function App() {
                         {activeProject ? dict.kpiStreakVal(kpiStats.streaks.current) : '--'}
                       </div>
                       <div className="mt-1 text-[11px] sm:text-xs text-slate-500 tabular-nums">
-                        {activeProject ? dict.kpiStreakSub(kpiStats.streaks.longest) : '--'}
+                        {activeProject
+                          ? kpiStats.streaks.current > 0 &&
+                            kpiStats.streaks.current >= kpiStats.streaks.longest
+                            ? dict.kpiStreakRecordSub
+                            : dict.kpiStreakSub(kpiStats.streaks.longest)
+                          : '--'}
                       </div>
                     </div>
 
@@ -1584,7 +1618,7 @@ export default function App() {
                       <div className="mt-1 text-[11px] sm:text-xs text-slate-500 tabular-nums">
                         {activeProject
                           ? kpiStats.bestDay
-                            ? dict.kpiRecordSub(formatDisplayDate(kpiStats.bestDay.dateStr, lang))
+                            ? formatShortReadableDate(kpiStats.bestDay.dateStr, lang)
                             : dict.noData
                           : '--'}
                       </div>
@@ -1622,6 +1656,8 @@ export default function App() {
                     {activeViewTab === 'heatmap' && (
                       <ActivityHeatmap
                         fullTimeline={fullTimelineAllDays}
+                        filtered={filteredAllDays}
+                        rangeVal={rangeVal}
                         dailyGoal={dailyGoal}
                         lang={lang}
                         dict={dict}
