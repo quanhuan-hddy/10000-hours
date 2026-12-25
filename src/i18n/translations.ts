@@ -48,6 +48,10 @@ export interface TranslationDict {
   timerFocusExitBtn: string;
   timerFocusExitFull: string;
   timerFocusReadyPrompt: string;
+  timerFocusRunningStatus: string;
+  timerFocusSaveOnStop: (mins: number) => string;
+  timerFocusMinSaveHint: string;
+  timerFocusBreakSavedNote: (work: number) => string;
   timerFocusRemainingLine: (remStr: string) => string;
   timerFocusGoalDoneLine: string;
   timerFocusSettingsBtn: string;
@@ -344,6 +348,10 @@ export const I18N: Record<Language, TranslationDict> = {
     timerFocusExitBtn: 'Thoát',
     timerFocusExitFull: 'Thoát focus',
     timerFocusReadyPrompt: 'Sẵn sàng cho một phiên tập trung?',
+    timerFocusRunningStatus: 'Đang tập trung',
+    timerFocusSaveOnStop: (mins) => `Sẽ lưu +${mins} phút khi bấm Stop`,
+    timerFocusMinSaveHint: 'Bắt đầu lưu sau 5 giây',
+    timerFocusBreakSavedNote: (work) => `Phiên ${work} phút đã được lưu`,
     timerFocusRemainingLine: (remStr) => `Mục tiêu hôm nay còn ${remStr}`,
     timerFocusGoalDoneLine: 'Bạn đã hoàn thành mục tiêu hôm nay!',
     timerFocusSettingsBtn: 'Thiết lập',
@@ -705,6 +713,10 @@ export const I18N: Record<Language, TranslationDict> = {
     timerFocusExitBtn: 'Exit',
     timerFocusExitFull: 'Exit focus',
     timerFocusReadyPrompt: 'Ready for a focus session?',
+    timerFocusRunningStatus: 'Focusing',
+    timerFocusSaveOnStop: (mins) => `Will save +${mins} min on Stop`,
+    timerFocusMinSaveHint: 'Saves after 5 seconds',
+    timerFocusBreakSavedNote: (work) => `${work}m focus session saved`,
     timerFocusRemainingLine: (remStr) => `Today's goal: ${remStr} remaining`,
     timerFocusGoalDoneLine: "Today's daily goal is complete!",
     timerFocusSettingsBtn: 'Settings',
@@ -1072,6 +1084,10 @@ export const I18N: Record<Language, TranslationDict> = {
     timerFocusExitBtn: 'Beenden',
     timerFocusExitFull: 'Fokus beenden',
     timerFocusReadyPrompt: 'Bereit für eine Fokus-Einheit?',
+    timerFocusRunningStatus: 'Fokussiert',
+    timerFocusSaveOnStop: (mins) => `+${mins} Min. beim Stoppen speichern`,
+    timerFocusMinSaveHint: 'Wird ab 5 Sek. gespeichert',
+    timerFocusBreakSavedNote: (work) => `${work}-Min.-Einheit gespeichert`,
     timerFocusRemainingLine: (remStr) => `Tagesziel: noch ${remStr}`,
     timerFocusGoalDoneLine: 'Heutiges Tagesziel erreicht!',
     timerFocusSettingsBtn: 'Einstellungen',

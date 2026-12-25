@@ -299,6 +299,13 @@ export function LiveTimerBar({
       todayRemainingMins > 0
         ? dict.timerFocusRemainingLine(formatMinutesReadable(todayRemainingMins, dict))
         : dict.timerFocusGoalDoneLine;
+    const focusBottomText = !isRunning
+      ? focusRemainingText
+      : isBreak
+        ? dict.timerFocusBreakSavedNote(workMins)
+        : pendingMins > 0
+          ? dict.timerFocusSaveOnStop(pendingMins)
+          : dict.timerFocusMinSaveHint;
 
     const dialRadius = 112;
     const dialCircumference = 2 * Math.PI * dialRadius;
@@ -381,7 +388,11 @@ export function LiveTimerBar({
             {/* Centered Clock & Prompt inside Dial */}
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
               <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] sm:text-xs font-medium text-slate-400">
-                {isRunning && activeMode === 'pomodoro' && (
+                {!isRunning ? (
+                  <span className="leading-snug max-w-[190px] sm:max-w-[230px]">
+                    {dict.timerFocusReadyPrompt}
+                  </span>
+                ) : activeMode === 'pomodoro' ? (
                   <span
                     className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       isBreak
@@ -393,10 +404,15 @@ export function LiveTimerBar({
                       ? dict.timerPomodoroBreakBadge(breakMins)
                       : dict.timerPomodoroWorkBadge(workMins)}
                   </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{dict.timerFocusRunningStatus}</span>
+                  </span>
                 )}
-                <span className="leading-snug max-w-[190px] sm:max-w-[230px]">
-                  {isRunning ? hintText : dict.timerFocusReadyPrompt}
-                </span>
               </div>
 
               <div
@@ -408,7 +424,7 @@ export function LiveTimerBar({
               </div>
 
               <div className="text-[11px] sm:text-xs text-slate-400 mt-2.5 max-w-[200px] sm:max-w-[240px] leading-snug">
-                {focusRemainingText}
+                {focusBottomText}
               </div>
             </div>
           </div>

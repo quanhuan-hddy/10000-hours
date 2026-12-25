@@ -1,6 +1,6 @@
 import type { Language } from './types/dashboard';
 
-export const APP_VERSION = '20261216-4c8e12a';
+export const APP_VERSION = '20261225-8f3c2d1';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 export const APP_CHANGELOG: ChangelogEntry[] = [
   {
     version: APP_VERSION,
+    summary: {
+      vi: 'Tối ưu UI/UX vòng tròn Focus khi đang đếm giờ: ẩn dòng mục tiêu hôm nay đứng yên, tách trạng thái "Đang tập trung" (hoặc badge Pomodoro) lên trên và dòng "Sẽ lưu +X phút khi bấm Stop" xuống dưới cho cân đối.',
+      en: 'Refined Focus Mode timer dial while running: hid the static daily goal remaining line, moved concise status ("Focusing" or Pomodoro badge) above the clock, and placed the live save hint below.',
+      de: 'Fokus-Timer-Zifferblatt im laufenden Betrieb optimiert: statische Tagesziel-Zeile ausgeblendet, kurzen Status ("Fokussiert" bzw. Pomodoro-Badge) über die Uhr und Speicherhinweis darunter gesetzt.',
+    },
+  },
+  {
+    version: '20261216-4c8e12a',
     summary: {
       vi: 'Nâng cấp tab Phân tích (bộ lọc 7 ngày / 30 ngày / Toàn bộ, Heatmap lịch tháng & năm 4 mức màu rõ nét, 4 thẻ KPI 1 dòng gọn), đồng bộ đơn vị Xg Yp trên thẻ Chia sẻ và sửa tràn khung Bộ đếm giờ.',
       en: 'Upgraded Analytics tab (7d / 30d / All time pills, 4-level calendar & year Heatmap, concise 1-line KPI cards), unified Xh Ym formatting on Share Card, and fixed Timer header layout.',
